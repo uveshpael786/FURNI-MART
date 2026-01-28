@@ -1,0 +1,179 @@
+﻿@{
+    ViewData["Title"] = "OrderDetails";
+    Layout = "~/Views/_UserLayout.cshtml";
+}
+
+<input id="txtHidden" type="hidden" value="0" />
+<div id="site-main" class="site-main">
+    <div id="main-content" class="main-content">
+        <div id="primary" class="content-area">
+            <div id="title" class="page-title">
+                <div class="section-container">
+                    <div class="content-title-heading">
+                        <h1 class="text-title-heading">
+                            Order Details
+                        </h1>
+                    </div>
+                    <div class="breadcrumbs">
+                       
+                    </div>
+                </div>
+            </div>
+
+            <div id="content" class="site-content" role="main">
+                <div class="section-padding">
+                    <div class="section-container p-l-r">
+                        <div class="shop-cart">
+                            <div class="row">
+                                <div class="col-xl-12">
+                                    <form class="cart-form" action="#" method="post">
+                                        <div class="table-responsive">
+                                            <table class="cart-items table" cellspacing="0">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="product-thumbnail">Name</th>
+                                                        <th class="product-price">Material</th>
+                                                        <th class="product-price">Dimension</th>
+                                                        <th class="product-quantity">Price</th>
+                                                        <th class="product-subtotal">Discount</th>
+                                                        <th class="product-subtotal">Gst</th>
+                                                        <th class="product-subtotal">Quantity</th>
+                                                        <th class="product-remove">Net Amount</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="cartList">
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // function Print() {
+    //     window.location.href = "@Url.Content("~/User/printReceipt/")@ViewBag.OrderMasterId";
+    // }
+    $(document).ready(function () {
+        function getOrderDetails() {
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/Orders/customerOrderDetails/")@ViewBag.OrderMasterId",
+                type: "GET",
+                success: function (res) {
+                    $("#cartList").empty();
+
+                    var total = 0
+
+                    res.map(o => {
+                        //length = o.Name.length;
+                        $("#cartList").append('<tr><td>' + o.name + '</td>' +
+                            '<td>' + o.material + '</td>' +
+                            '<td>' + o.dimension + '</td>' +
+                            '<td>' + o.price + '</td>' +
+                            '<td>' + o.discount + '</td>' +
+                            '<td>' + o.gst + '</td>' +
+                            '<td>' + o.qty + '</td>' +
+                            '<td>' + o.netAmount + '</td>' +
+                            '<td><i class="fas fa-star" data-toggle="modal" data-target="#ReviewModal" onClick=Hidden("' + o.id + '")></i></td>' +
+                            '</tr>');
+
+                        total += parseFloat(o.netAmount);
+                    });
+                    $("#cartList").append('<tr><td></td>' +
+                        '<td></td>' +
+                        '<td></td>' +
+                        '<td></td>' +
+                        '<td></td>' +
+                        '<td></td>' +
+                        '<td>Total</td>' +
+                        '<td>' + total.toFixed(2) + '</td>' +
+                        '</tr>' +
+                        '<tr>' +
+                        '<td><button class="btn btn-primary" ><a target="_blank" href="@Url.Content("~/User/printReceipt/")@ViewBag.OrderMasterId">Print Receipt</a></button></td>' +
+                        '</tr>');
+                }
+            });
+        }
+        getOrderDetails();
+        function Clear() {
+            $("#txtComments").val("");
+            $("#txtRatings").val("");
+        }
+
+        $("#btnReview").click(function () {
+            var Cnt = 0;
+            Cnt = IsEmpty("txtRatings", "lblRatings", Cnt);
+            Cnt = IsEmpty("txtComments", "lblComments", Cnt);
+
+            if (Cnt == "0") {
+                var reviewjson = {
+                    "FurnitureId": $("#txtHidden").val(),
+                    "CustomerMasterId": getCookie("UserId"),
+                    "Comments": $("#txtComments").val(),
+                    "Ratings": $("#txtRatings").val()
+
+                }
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/ReviewCont/NewReview")",
+                    contentType: "application/json",
+                    type: "POST",
+                    data: JSON.stringify(reviewjson),
+                    success: function (res) {
+                        alert(res);
+                        Clear();
+                        $("#ReviewModal").modal("hide");
+                        $("#txtHidden").val("0");
+                    }
+                });
+            }
+        });
+    });
+    function Hidden(id) {
+        $("#txtHidden").val(id);
+    }
+</script>
+<div id="ReviewModal" class="modal fade" role="dialog">
+    <div class="modal-dialog mt-5">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header mt-5">
+                <h4 class="modal-title">Rate Us</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <b>Ratings</b><span id="lblRatings">*</span>
+                        <select id="txtRatings" class="form-control">
+                            <option value="">Give ratings</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-12">
+                        <b>Comments</b><span id="lblComments">*</span>
+                        <textarea id="txtComments" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnReview" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-danger" onclick="Clear()" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+

@@ -1,0 +1,326 @@
+﻿
+@{
+    ViewData["Title"] = "EditUserProfile";
+    Layout = "~/Views/_UserLayout.cshtml";
+}
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBCIMCuzOcSWLc5OfJnTvAuYJaBzCm5o3Q&libraries=places">
+</script>
+<style>
+    #map {
+        height: 400px;
+        width: 100%;
+    }
+</style>
+
+<div id="site-main" class="site-main">
+    <div id="main-content" class="main-content">
+        <div id="primary" class="content-area">
+            <div id="title" class="page-title">
+                <div class="section-container">
+                    <div class="content-title-heading">
+                        <h1 class="text-title-heading">
+                            Edit Profile
+                        </h1>
+                    </div>
+                    <div class="breadcrumbs">
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div id="content" class="site-content" role="main">
+                <div class="section-padding">
+                    <div class="section-container p-l-r">
+                        <div class="page-login-register">
+                            <div class="row">
+                                <div class="col-sm-12 sm-m-b-50">
+                                    <div class="box-form-login">
+                                        <div class="box-content">
+                                            <div class="row">
+                                                <div class="col-md-12 mb-2">
+                                                    <b>Full Name</b>
+                                                    <span class='error' id='lblName'></span>
+                                                    <input type="text" name='txtName' id='txtName' onkeypress="return isAlphabetKey(this)" class='form-control' />
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <b>Email</b>
+                                                    <span class='error' id='lblEmail'></span>
+                                                    <input type="text" name='txtEmail' id='txtEmail' class='form-control' />
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <b>Username</b>
+                                                    <span class='error' id='lblUserName'></span>
+                                                    <input type="text" name='txtUserName' id='txtUserName' class='form-control' />
+                                                </div>
+
+                                                <div class="col-md-6 mb-2">
+                                                    <b>Contact No.</b>
+                                                    <span class='error' id='lblCno'></span>
+                                                    <input type="text" name='txtCno' id='txtCno' onkeypress="return isNumberKey(this)" class='form-control' />
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <b>Alternate Contact No.</b>
+                                                    <span class='error' id='lblAltCno'></span>
+                                                    <input type="text" name='txtAltCno' id='txtAltCno' onkeypress="return isNumberKey(this)" class='form-control' />
+                                                </div>
+                                                
+                                                <div class="col-md-12 mb-2">
+                                                    <input id="search" style='background-color: white;' type="text" class='form-control'
+                                                           placeholder="Search for a location" />
+                                                    <div id="map"></div>
+                                                </div>
+                                                <div class="col-md-12 mb-2">
+                                                    <b>Address</b>
+                                                    <span class='error' id='lblAddress'></span>
+                                                    <textarea name="txtAddress" id="txtAddress" class='form-control'></textarea>
+                                                </div>
+                                                <div class="col-md-3 mb-2">
+                                                    <b>Area</b>
+                                                    <span class='error' id='lblArea'></span>
+                                                    <input type='text' name="txtArea" id="txtArea" class='form-control' />
+                                                </div>
+                                                <div class="col-md-3 mb-2">
+                                                    <b>City</b>
+                                                    <span class='error' id='lblCity'></span>
+                                                    <input type='text' readonly="" name="txtCity" onkeypress="return isAlphabetKey(this)" id="txtCity" class='form-control' />
+                                                </div>
+                                                <div class="col-md-3 mb-2">
+                                                    <b>Latitude</b>
+                                                    <span class='error' id='lblLatitude'></span>
+                                                    <input type='text' readonly="" name="txtLatitude" id="txtLatitude" class='form-control' />
+                                                </div>
+                                                <div class="col-md-3 mb-2">
+                                                    <b>Longitude</b>
+                                                    <span class='error' id='lblLongitude'></span>
+                                                    <input type='text' readonly="" name="txtLongitude" id="txtLongitude" class='form-control' />
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="form_input_btn">
+                                                        <button type="submit" name='btnSave' id='btnSave' class="btn btn-primary">Save</button>
+                                                        <button type="reset" class="btn btn-link">Cancle</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!-- #content -->
+        </div><!-- #primary -->
+    </div><!-- #main-content -->
+</div>
+
+<script>
+    $(document).ready(function () {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/CustMaster/DetailCustomer/")" + getCookie("UserId"),
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                $("#txtName").val(res.fullName);
+                $("#txtCno").val(res.contactNo);
+                $("#txtAltCno").val(res.altContactNo);
+                $("#txtEmail").val(res.email);
+                $("#txtAddress").val(res.address);
+                $("#txtLatitude").val(res.latitude);
+                $("#txtLongitude").val(res.longitude);
+                $("#txtCity").val(res.city);
+                $("#txtUserName").val(res.userName);
+                $("#txtArea").val(res.area);
+            }
+        });
+
+        $("#btnSave").click(function () {
+            var Cnt = 0;
+            Cnt = IsEmpty("txtName", "lblName", Cnt);
+            Cnt = IsEmpty("txtEmail", "lblEmail", Cnt);
+            Cnt = IsEmpty("txtCno", "lblCno", Cnt);
+            Cnt = IsEmpty("txtAltCno", "lblAltCno", Cnt);
+            Cnt = IsEmpty("txtUserName", "lblUserName", Cnt);
+           
+            Cnt = IsEmpty("txtAddress", "lblAddress", Cnt);
+            Cnt = IsEmpty("txtArea", "lblArea", Cnt);
+            Cnt = IsEmpty("txtCity", "lblCity", Cnt);
+            Cnt = IsEmpty("txtLatitude", "lblLatitude", Cnt);
+            Cnt = IsEmpty("txtLongitude", "lblLongitude", Cnt);
+            Cnt = EmailValidation("txtEmail", "lblEmail", Cnt);
+            Cnt = CheckContactNo("txtCno", "lblCno", Cnt);
+            Cnt = CheckContactNo("txtAltCno", "lblAltCno", Cnt);
+            Cnt = CheckPassword("txtUserName", "lblUserName", Cnt);
+
+            if (Cnt == 0) {
+                var Json = {
+                    "Id": getCookie("UserId"),
+                    "FullName": $("#txtName").val(),
+                    "ContactNo": $("#txtCno").val(),
+                    "AltContactNo": $("#txtAltCno").val(),
+                    "Email": $("#txtEmail").val(),
+                    "Address": $("#txtAddress").val(),
+                    "Latitude": $("#txtLatitude").val(),
+                    "Longitude": $("#txtLongitude").val(),
+                    "City": $("#txtCity").val(),
+                    "UserName": $("#txtUserName").val(),
+                    "Area": $("#txtArea").val()
+                }
+                console.log(Json);
+               
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/CustMaster/EditCustomer")",
+                    contentType: "application/json",
+                    type: "POST",
+                    data: JSON.stringify(Json),
+                    success: function (res) {
+                        if (res == "Saved") {
+                            alert(res);
+                            setCookie("UserFullName", $("#txtName").val(), 30);
+                            setCookie("UserContactNo", $("#txtCno").val(), 30);
+                            setCookie("UserEmail", $("#txtEmail").val(), 30);
+                            setCookie("UserCity", $("#txtCity").val(), 30);
+                            window.location.href = "@Url.Content("~/User/Index")";
+                        }
+                    }
+                });
+            }
+        });
+    });
+
+    // Initialize the map
+    function initMap() {
+        const map = new google.maps.Map(document.getElementById('map'), {
+            center: {
+                lat: 21.626117678056694,
+                lng: 73.01694929703805
+            },
+            zoom: 15
+        });
+
+        // Create a search box and link it to the UI element.
+        const input = document.getElementById('search');
+        const searchBox = new google.maps.places.SearchBox(input);
+        map.controls[google.maps.ControlPosition.TOP_LEFT].push(input);
+
+        // Bias the SearchBox results towards current map's viewport.
+        map.addListener('bounds_changed', function () {
+            searchBox.setBounds(map.getBounds());
+        });
+
+        // Listen for the event fired when the user selects a prediction and retrieve
+        // more details for that place.
+        searchBox.addListener('places_changed', function () {
+            const places = searchBox.getPlaces();
+
+            if (places.length === 0) {
+                return;
+            }
+
+            // Clear out the old markers.
+            markers.forEach(function (marker) {
+                marker.setMap(null);
+            });
+            markers = [];
+
+            // For each place, get the icon, name and location.
+            const bounds = new google.maps.LatLngBounds();
+            places.forEach(function (place) {
+                if (!place.geometry) {
+                    console.log("Returned place contains no geometry");
+                    return;
+                }
+
+                const marker = new google.maps.Marker({
+                    map: map,
+                    title: place.name,
+                    position: place.geometry.location
+                });
+
+                markers.push(marker);
+
+                if (place.geometry.viewport) {
+                    // Only geocodes have viewport.
+                    bounds.union(place.geometry.viewport);
+                } else {
+                    bounds.extend(place.geometry.location);
+                }
+            });
+            map.fitBounds(bounds);
+        });
+
+        // Listen for click events on the map
+        map.addListener('click', function (event) {
+            markers.forEach(function (marker) {
+                marker.setMap(null);
+            });
+            markers = [];
+
+            // Create a marker at the clicked location
+            const marker = new google.maps.Marker({
+                map: map,
+                position: event.latLng
+            });
+
+            markers.push(marker);
+            reverseGeocode(event.latLng);
+        });
+    }
+
+    // Reverse geocoding function to get address details
+    function reverseGeocode(latLng) {
+        const geocoder = new google.maps.Geocoder();
+        geocoder.geocode({
+            'location': latLng
+        }, function (results, status) {
+            if (status === 'OK') {
+                if (results[0]) {
+                    const place = results[0];
+                    if (getAddressComponent(place, 'locality') == "Bharuch" || getAddressComponent(place,
+                        'locality') == "Ankleshwar") {
+
+                        $("#txtLatitude").val(latLng.lat());
+                        $("#txtLongitude").val(latLng.lng());
+                        $("#txtAddress").val(place.formatted_address);
+                        $("#txtArea").val(getAddressComponent(place, 'administrative_area_level_2'));
+                        $("#txtCity").val(getAddressComponent(place, 'locality'));
+
+                        console.log('Latitude:', latLng.lat());
+                        console.log('Longitude:', latLng.lng());
+                        console.log('Address:', place.formatted_address);
+                        console.log('City:', getAddressComponent(place, 'locality'));
+                        console.log('Area:', getAddressComponent(place, 'administrative_area_level_2'));
+                        console.log('Current Market:', getAddressComponent(place, 'point_of_interest'));
+                    } else {
+                        alert("Our Services only in Bharuch and Ankleshwar City");
+                    }
+                } else {
+                    console.log('No results found');
+                }
+            } else {
+                console.log('Geocoder failed due to:', status);
+            }
+        });
+    }
+
+    // Helper function to get specific address component
+    function getAddressComponent(place, type) {
+        for (const component of place.address_components) {
+            for (const typeName of component.types) {
+                if (typeName === type) {
+                    return component.long_name;
+                }
+            }
+        }
+        return '';
+    }
+
+    let markers = [];
+
+    // Initialize the map when the page is loaded
+    document.addEventListener('DOMContentLoaded', function () {
+        initMap();
+    });
+</script>
+

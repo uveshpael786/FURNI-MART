@@ -1,0 +1,250 @@
+﻿@{
+    ViewData["Title"] = "Vend";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<div id="content-page" class="content-page">
+    <input type="hidden" id="txtId" value="0" />
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <strong>Vendor</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-12 ">
+                        <button type="button" class="btn btn-primary btn-lg mb-3" data-toggle="modal" data-target="#myModal">Add new vendor</button>
+                    </div>
+                    <div class="col-md-12 table table-responsive">
+                        <table id="datatable" class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Business Name</th>
+                                    <th>Salesman Name</th>
+                                    <th>Contact No</th>
+                                    <th>Alternate Contact</th>
+                                    <th>Bank Name</th>
+                                    <th>Account Holder</th>
+                                    <th>Account No</th>
+                                    <th>IFSC Code</th>
+                                    <th>GSTIN</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="myModal" class="modal fade" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Vendor</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <b>Business Name</b><span id="lblBusinessName">*</span>
+                        <input type="text" id="txtBusinessName" name="txtBusinessName" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>SalesMan Name</b><span id="lblSalesName">*</span>
+                        <input type="text" id="txtSalesName" onkeypress="return isAlphabetKey(this)" name="txtSalesName" class="form-control" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <b>Contact No</b><span id="lblContactNo">*</span>
+                        <input type="text" onkeypress="return isNumberKey(this)" id="txtContactNo" name="txtContactNo" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>Alternate No</b><span id="lblAltContactNo">*</span>
+                        <input type="text" onkeypress="return isNumberKey(this)" id="txtAltContactNo" name="txtAltContactNo" class="form-control" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <b>Bank Name</b><span id="lblBankName">*</span>
+                        <input type="text" id="txtBankName" onkeypress="return isAlphabetKey(this)" name="txtBankName" class="form-control" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <b>Account Holder</b><span id="lblAccHolder">*</span>
+                        <input type="text" id="txtAccHolder" onkeypress="return isAlphabetKey(this)" name="txtAccHolder" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>Account Number</b><span id="lblAccNo">*</span>
+                        <input type="text" id="txtAccNo" onkeypress="return isNumberKey(this)" name="txtAccNo" class="form-control" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <b>IFSC code</b><span id="lblIFSC">*</span>
+                        <input type="text" id="txtIFSC" name="txtIFSC" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>GSTIN</b><span id="lblGSTIN">*</span>
+                        <input type="text" id="txtGSTIN" name="txtGSTIN" class="form-control" />
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnSave" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    var dt = $("#datatable").DataTable({
+        "ajax": {
+            "url": "@Url.Content("~/RESTAPI/Vendors/GetVendor")",
+            "dataSrc": ""
+        },
+        "columns": [
+            { data: "businessName" },
+            { data: "salesman" },
+            { data: "contactNo" },
+            { data: "altContactNo" },
+            { data: "bankName" },
+            { data: "accHolder" },
+            { data: "accNo" },
+            { data: "ifscCode" },
+            { data: "gstin" },
+            { data: "id" },
+            { data: "id" }
+        ],
+        "columnDefs": [
+            {
+                targets: 9, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = "editVendor(" + data + ")";
+                    return "<i style='font-size: 20px;' data-toggle='modal' data-target='#myModal' onclick='" + method + "'class='fa fa-edit'></i>"
+                }
+            },
+            {
+                targets: 10, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = "deleteVendor(" + data + ")";
+                    return "<i style='font-size: 20px;' onclick='" + method + "' class='fa fa-trash'></i>"
+                }
+            }]
+    });
+    function clearForm() {
+        $("#txtId").val("0");
+        $("#txtBusinessName").val("");
+        $("#txtSalesName").val("");
+        $("#txtContactNo").val("");
+        $("#txtAltContactNo").val("");
+        $("#txtBankName").val("");
+        $("#txtAccHolder").val("");
+        $("#txtAccNo").val("");
+        $("#txtIFSC").val("");
+        $("#txtGSTIN").val("");
+        $("#btnSave").html("Save");
+
+    }
+    function deleteVendor(Id) {
+        if (confirm("Are You Sure Want to Delete....!")) {
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/Vendors/DeleteVendor/")" + Id,
+                contentType: "application/json",
+                type: "DELETE",
+                success: function (res) {
+                    alert(res);
+                    dt.ajax.reload(null, false);
+                }
+            });
+        }
+    }
+
+    function editVendor(Id) {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/Vendors/DetailVendor/")" + Id,
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                $("#txtId").val(Id);
+                $("#txtBusinessName").val(res.businessName);
+                $("#txtSalesName").val(res.salesman);
+                $("#txtContactNo").val(res.contactNo);
+                $("#txtAltContactNo").val(res.altContactNo);
+                $("#txtBankName").val(res.bankName);
+                $("#txtAccHolder").val(res.accHolder);
+                $("#txtAccNo").val(res.accNo);
+                $("#txtIFSC").val(res.ifscCode);
+                $("#txtGSTIN").val(res.gstin);
+                $("#btnSave").html("Update");
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        $("#btnSave").click(function () {
+            var Cnt = 0;
+
+            Cnt = IsEmpty("txtBusinessName", "lblBusinessName", Cnt);
+            Cnt = IsEmpty("txtSalesName", "lblSalesName", Cnt);
+            Cnt = IsEmpty("txtContactNo", "lblContactNo", Cnt);
+            Cnt = IsEmpty("txtAltContactNo", "lblAltContactNo", Cnt);
+            Cnt = IsEmpty("txtBankName", "lblBankName", Cnt);
+            Cnt = IsEmpty("txtAccHolder", "lblAccHolder", Cnt);
+            Cnt = IsEmpty("txtAccNo", "lblAccNo", Cnt);
+            Cnt = IsEmpty("txtIFSC", "lblIFSC", Cnt);
+            Cnt = IsEmpty("txtGSTIN", "lblGSTIN", Cnt);
+            Cnt = CheckContactNo("txtContactNo", "lblContactNo", Cnt);
+            Cnt = CheckContactNo("txtAltContactNo", "lblAltContactNo", Cnt);
+            Cnt = CheckIFSC("txtIFSC", "lblIFSC", Cnt);
+            Cnt = CheckBankAccNo("txtAccNo", "lblAccNo", Cnt);
+            Cnt = CheckGST("txtGSTIN", "lblGSTIN", Cnt);
+
+            if (Cnt == 0) {
+                var json = {
+                    "Id": $("#txtId").val(),
+                    "BusinessName": $("#txtBusinessName").val(),
+                    "Salesman": $("#txtSalesName").val(),
+                    "ContactNo": $("#txtContactNo").val(),
+                    "AltContactNo": $("#txtAltContactNo").val(),
+                    "BankName": $("#txtBankName").val(),
+                    "IFSCCode": $("#txtIFSC").val(),
+                    "AccHolder": $("#txtAccHolder").val(),
+                    "AccNo": $("#txtAccNo").val(),
+                    "GSTIN": $("#txtGSTIN").val()
+                }
+                var Path = "NewVendor";
+
+                if ($("#txtId").val() != "0") {
+                    Path = "EditVendor";
+                }
+                console.log(json);
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/Vendors/")" + Path,
+                    contentType: "application/json",
+                    type: "POST",
+                    data: JSON.stringify(json),
+                    success: function (res) {
+                        if (res == 'Saved') {
+                            alert(res);
+                            clearForm();
+                            dt.ajax.reload(null, false);
+                            $("#myModal").modal("hide");
+                        }
+                    }
+                });
+
+            }
+        });
+    });
+</script>
+

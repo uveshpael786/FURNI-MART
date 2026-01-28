@@ -1,0 +1,443 @@
+﻿
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Admin | @ViewBag.Title</title>
+    <link rel="shortcut icon" href="~/admin_assets/images/favicon.ico" />
+    <link rel="stylesheet" href="~/admin_assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/admin_assets/css/typography.css">
+    <link rel="stylesheet" href="~/admin_assets/css/style.css">
+    <link rel="stylesheet" href="~/admin_assets/css/responsive.css">
+    <script src="~/admin_assets/js/jquery.min.js"></script>
+    <script src="~/validation.js"></script>
+    <script src="~/datatables/jquery.datatables.min.js"></script>
+    <link href="~/datatables/jquery.datatables.min.css" rel="stylesheet" />
+    <link href="~/fontawsome/css/all.css" rel="stylesheet" />
+    <script src="~/cookieconfig.js"></script>
+    @*  <script src="https://code.jquery.com/jquery-3.6.3.js" integrity="sha256-nQLuAZGRRcILA+6dMBOvcRh5Pe310sBpanc6+QBmyVM=" crossorigin="anonymous"></script> *@
+    <script src="https://cdn.jsdelivr.net/gh/linways/table-to-excel@v1.0.4/dist/tableToExcel.js"></script>
+    
+</head>
+<body>
+    <div id="loading">
+    </div>
+    <div class="wrapper">
+        <!-- Sidebar  -->
+        <div class="iq-sidebar">
+            <div class="iq-sidebar-logo d-flex justify-content-between">
+                <a href="#">
+                    <img src="~/admin_assets/images/logo.gif" class="img-fluid" alt="">
+                    <span>Decora</span>
+                    <img src="~/furlogo.jpg" height="35px" width="35px" />
+                </a>
+                <div class="iq-menu-bt align-self-center">
+                    <div class="wrapper-menu">
+                        <div class="line-menu half start"></div>
+                        <div class="line-menu"></div>
+                        <div class="line-menu half end"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="sidebar-scrollbar">
+                <nav class="iq-sidebar-menu">
+                    <ul class="iq-menu">
+                        <li class="iq-menu-title"><i class="ri-separator"></i><span>Main</span></li>
+                        <li><a href="@Url.Content("~/Admin/Index")" class="iq-waves-effect"><i class="fa fa-list-alt"></i><span>Summary</span></a></li>
+                        <li><a href="@Url.Content("~/Admin/Admin")" class="iq-waves-effect superAdmin"><i class="fas fa-user"></i><span>Admin Users</span></a></li>
+                        <li>
+                            <a href="javascript:void(0);" class="iq-waves-effect"><span class="fas fa-couch"></span><span>&nbsp;Furnitures</span><i class="ri-arrow-right-s-line iq-arrow-right"></i></a>
+                            <ul class="iq-submenu">
+                                <li><a href="@Url.Content("~/Admin/Categories")">Categories</a></li>
+                                <li><a href="@Url.Content("~/Admin/Furnitures")">Furniture Entry</a></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0);" class="iq-waves-effect"><i class="fas fa-receipt"></i><span>Purchases</span><i class="ri-arrow-right-s-line iq-arrow-right"></i></a>
+                            <ul class="iq-submenu">
+                                <li><a href="@Url.Content("~/Admin/Vend")">Vendor</a></li>
+                                <li><a href="@Url.Content("~/Admin/Purchase")">Purchase Entry</a></li>
+                                <li><a href="@Url.Content("~/Admin/InwardList")">Inward List</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="@Url.Content("~/Admin/DeliveryBoy")" class="iq-waves-effect"><i class="fas fa-user"></i><span>Delivery Boy</span></a></li>
+                        <li>
+                            <a href="javascript:void(0);" class="iq-waves-effect"><i class="fa fa-motorcycle"></i><span>Out for Delivery</span><i class="ri-arrow-right-s-line iq-arrow-right"></i></a>
+                            <ul class="iq-submenu">
+                                <li><a href="@Url.Content("~/Admin/Delivery")">Today's Data</a></li>
+                                <li><a href="@Url.Content("~/Admin/DeliveredDetails")">Delivered</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="@Url.Content("~/Admin/NewOrders")" class="iq-waves-effect"><i class="fas fa-list"></i><span>Customer Orders</span></a></li>
+                        <li>
+                            <a href="javascript:void(0);" class="iq-waves-effect"><i class="fas fa-file"></i><span>Reports</span><i class="ri-arrow-right-s-line iq-arrow-right"></i></a>
+                            <ul class="iq-submenu">
+                                <li><a href="@Url.Content("~/Admin/PurchaseReport")">Purchase Report</a></li>
+                                <li><a href="@Url.Content("~/Admin/PurchasePaymentReport")">Purchase Payment Report</a></li>
+                                <li><a href="@Url.Content("~/Admin/ProductSaleReport")">Product Sale Report</a></li>
+                                <li><a href="@Url.Content("~/Admin/OrderReport")">Order Report</a></li>
+                                <li><a href="@Url.Content("~/Admin/InwardStockReport")">Inward Stock Report</a></li>
+                                <li><a href="@Url.Content("~/Admin/RemainingStock")">Remaining Stock Report</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="p-3"></div>
+            </div>
+        </div>
+
+        <script>
+                $(document).ready(function(){
+                if (getCookie("AdminType") == "SuperAdmin") {
+                        $(".superAdmin").show();
+                    }
+                    else
+                    {
+                        $(".superAdmin").hide();
+                    }
+                });
+        </script>
+
+        <!-- TOP Nav Bar -->
+        <div class="iq-top-navbar">
+            <div class="iq-navbar-custom">
+                <div class="iq-sidebar-logo">
+                    <div class="top-logo">
+                        <a href="index.html" class="logo">
+                            <img src="~/admin_assets/images/logo.gif" class="img-fluid" alt="">
+                            <span>Furniture</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="navbar-breadcrumb">
+                    <h5 class="mb-0">Online Furniture</h5>
+                    <nav aria-label="breadcrumb">
+                        <ul class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="#">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">@ViewBag.Title</li>
+                        </ul>
+                    </nav>
+                </div>
+                <nav class="navbar navbar-expand-lg navbar-light p-0">
+                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <i class="ri-menu-3-line"></i>
+                    </button>
+                    <div class="iq-menu-bt align-self-center">
+                        <div class="wrapper-menu">
+                            <div class="line-menu half start"></div>
+                            <div class="line-menu"></div>
+                            <div class="line-menu half end"></div>
+                        </div>
+                    </div>
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul class="navbar-nav ml-auto navbar-list">
+                            
+                            <li class="nav-item iq-full-screen"><a href="#" class="iq-waves-effect" id="btnFullscreen"><i class="ri-fullscreen-line"></i></a></li>
+                        </ul>
+                    </div>
+                    <ul class="navbar-list">
+                        <li>
+                            <a href="#" class="search-toggle iq-waves-effect bg-primary text-white"><img src="~/admin_assets/images/user/1.jpg" class="img-fluid rounded" alt="user"></a>
+                            <div class="iq-sub-dropdown iq-user-dropdown">
+                                <div class="iq-card shadow-none m-0">
+                                    <div class="iq-card-body p-0 ">
+                                        <div class="bg-primary p-3">
+                                            <h5 class="mb-0 text-white line-height"><span id="lblLoginName"></span></h5>
+                                            <span class="text-white font-size-12"></span>
+                                        </div>
+
+                                        <a id="EditFilled" class="iq-sub-card iq-bg-primary-success-hover">
+                                            <div class="media align-items-center">
+                                                <div class="rounded iq-card-icon iq-bg-success">
+                                                    <i class="ri-profile-line"></i>
+                                                </div>
+                                                <div class="media-body ml-3">
+                                                    <h6 class="mb-0 " data-toggle="modal" data-target="#AdminEditModal">Edit Profile</h6>
+                                                    <p class="mb-0 font-size-12">Modify your personal details.</p>
+                                                </div>
+                                            </div>
+                                        </a>
+                                        <a href="#" class="iq-sub-card iq-bg-primary-danger-hover">
+                                            <div class="media align-items-center">
+                                                <div class="rounded iq-card-icon iq-bg-danger">
+                                                    <i class="ri-account-box-line"></i>
+                                                </div>
+                                                <div class="media-body ml-3">
+                                                    <h6 data-toggle="modal" data-target="#ChangePassword" class="mb-0 ">Change Password</h6>
+                                                    <p class="mb-0 font-size-12">Manage your password.</p>
+                                                </div>
+                                            </div>
+                                        </a>
+                                        <div class="d-inline-block w-100 text-center p-3">
+                                            <button onClick="logout()"><a class="iq-bg-danger iq-sign-btn" href="#" role="button">Sign out<i class="ri-login-box-line ml-2"></i></a></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        <!-- TOP Nav Bar END -->
+        <!-- Responsive Breadcrumb End-->
+
+        <script>
+            function logout() {
+                if (confirm("Are you sure to Logout..?")) {
+                    setCookie("AdminId", "", 30);
+                    setCookie("AdminFullName", "", 30);
+                    setCookie("AdminUserName", "", 30);
+                    setCookie("AdminContactNo", "", 30);
+                    setCookie("AdminType", "", 30);
+                    window.location.href = "@Url.Content("~/Admin/Authentication")";
+
+                }
+            }
+            function Clear(){
+                $("#txtOldPass").val("");
+                $("#txtNewPass").val("");
+                $("#txtConfirmPass").val("");
+            }
+            $(document).ready(function () {
+
+                $("#btnChangePass").click(function () {
+
+                    var Cnt = 0;
+
+                    Cnt = IsEmpty("txtOldPass", "lblOldPass", Cnt);
+                    Cnt = IsEmpty("txtNewPass", "lblNewPass", Cnt);
+                    Cnt = IsEmpty("txtConfirmPass", "lblConfirmPass", Cnt);
+                    Cnt = CheckPassword("txtNewPass", "lblNewPass", Cnt);
+
+                    var New = $("#txtNewPass").val();
+                    var Confirm = $("#txtConfirmPass").val();
+
+                    if (New != "" && Confirm != "") {
+                        if (New == Confirm) {
+                            $("#lblConfirmPass").text("*");
+                        }
+                        else {
+                            Cnt++;
+                            $("#lblConfirmPass").text("*Password are not Match");
+                        }
+                    }
+
+                    if (Cnt == 0) {
+                        $("#btnChangePass").html("<i class='fas fa-spinner fa-pulse'></i>&nbsp; Wait....");
+                        $("#btnChangePass").prop("disabled", true);
+
+
+                        $("#btnChangePass").html("Save");
+                        $("#btnChangePass").prop("disabled", false);
+
+                        var json = {
+                            "Id": getCookie("AdminId"),
+                            "OldPassword": $("#txtOldPass").val(),
+                            "Password": $("#txtNewPass").val()
+                        }
+                        $.ajax({
+                            url: "@Url.Content("~/RESTAPI/AdMaster/chnagePassword")",
+                            contentType: "application/json",
+                            type: "POST",
+                            data: JSON.stringify(json),
+                            success: function (res) {
+                                alert(res);
+                                Clear();
+                                $("#ChangePassword").modal("hide");
+                            }
+                        });
+                    }
+                });
+            });
+        </script>
+
+        @RenderBody()
+    </div>
+    <!-- Wrapper END -->
+    <!-- Footer -->
+    <footer class="bg-white iq-footer">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-6">
+                    
+                </div>
+                <div class="col-lg-6 text-right">
+                    Copyright © 2024 Decora. All Rights Reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer END -->
+    <!-- Optional JavaScript -->
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+
+    <script src="~/admin_assets/js/popper.min.js"></script>
+    <script src="~/admin_assets/js/bootstrap.min.js"></script>
+    <!-- Appear JavaScript -->
+    <script src="~/admin_assets/js/jquery.appear.js"></script>
+    <!-- Countdown JavaScript -->
+    <script src="~/admin_assets/js/countdown.min.js"></script>
+    <!-- Counterup JavaScript -->
+    <script src="~/admin_assets/js/waypoints.min.js"></script>
+    <script src="~/admin_assets/js/jquery.counterup.min.js"></script>
+    <!-- Wow JavaScript -->
+    <script src="~/admin_assets/js/wow.min.js"></script>
+    <!-- Apexcharts JavaScript -->
+    <script src="~/admin_assets/js/apexcharts.js"></script>
+    <!-- Select2 JavaScript -->
+    <script src="~/admin_assets/js/select2.min.js"></script>
+    <!-- Owl Carousel JavaScript -->
+    <script src="~/admin_assets/js/owl.carousel.min.js"></script>
+    <!-- Magnific Popup JavaScript -->
+    <script src="~/admin_assets/js/jquery.magnific-popup.min.js"></script>
+    <!-- Smooth Scrollbar JavaScript -->
+    <script src="~/admin_assets/js/smooth-scrollbar.js"></script>
+    <!-- lottie JavaScript -->
+    <script src="~/admin_assets/js/lottie.js"></script>
+    <!-- Chart Custom JavaScript -->
+    <script src="~/admin_assets/js/chart-custom.js"></script>
+    <!-- Custom JavaScript -->
+    <script src="~/admin_assets/js/custom.js"></script>
+    
+
+    <div class="modal fade" id="ChangePassword" role="dialog">
+        <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #343a40;">
+                    <h4 class="modal-title text-white">Change Password</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="ChangePasswordForm">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <b>Old </b><span id="lblOldPass" style="color:red">*</span>
+                                <input type="password" name="txtOldPass" class="form-control" id="txtOldPass" placeholder="Old Password" />
+                            </div>
+                            <div class="col-md-12 form-group">
+                                <b>New </b><span id="lblNewPass" style="color:red">*</span>
+                                <input type="password" name="txtNewPass" id="txtNewPass" class="form-control" placeholder="New Password" />
+                            </div>
+                            <div class="col-md-12 form-group">
+                                <b>Confirm</b><span id="lblConfirmPass" style="color:red">*</span>
+                                <input type="password" name="txtConfirmPass" id="txtConfirmPass" class="form-control" placeholder="Confirm Password" />
+                            </div>
+                            <div class="col-md-12 form-group">
+                                <button type="button" class="btn btn-primary" id="btnChangePass" name="btnChangePass">Save</button>
+                                <button type="button" class="btn btn-danger" onClick="Clear()" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="AdminEditModal" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Edit Profile</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <b>Full Name</b><span id="lblEditFullName"></span>
+                            <input type="text" id="txtEditFullName" class="form-control" name="txtEditFullName" />
+                        </div>
+                        <div class="col-md-6">
+                            <b>Username</b><span id="lblEditUserName"></span>
+                            <input type="text" id="txtEditUserName" class="form-control" name="txtEditUserName" />
+                        </div>
+                        <div class="col-md-6">
+                            <b>Contact No</b><span id="lblEditContactNo"></span>
+                            <input type="text" id="txtEditContactNo" class="form-control" name="txtEditContactNo" />
+                        </div>
+                        <div class="col-md-12">
+                            <b>Email</b><span id="lblEditEmail"></span>
+                            <input type="email" id="txtEditEmail" class="form-control" name="txtEditEmail" />
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnAdminEdit" class="btn btn-primary" >Save</button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script>
+        
+        $(document).ready(function () {
+            if (getCookie("AdminId") != null && getCookie("AdminId") != "") {
+
+                $("#lblLoginName").html(getCookie("AdminFullName"));
+            }
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/AdMaster/DetailAdmin/")" + getCookie("AdminId"),
+                contentType: "application/json",
+                type: "GET",
+                success: function (res) {
+                    $("#txtEditFullName").val(res.fullName);
+                    $("#txtEditUserName").val(res.userName);
+                    $("#txtEditContactNo").val(res.contactNo);
+                    $("#txtEditEmail").val(res.email);
+
+                }
+            });
+            $("#btnAdminEdit").click(function () {
+                var Cnt = 0;
+                Cnt = IsEmpty("txtEditFullName", "lblEditFullName", Cnt);
+                Cnt = IsEmpty("txtEditUserName", "lblEditUserName", Cnt);
+                Cnt = IsEmpty("txtEditContactNo", "lblEditContactNo", Cnt);
+                Cnt = IsEmpty("txtEditEmail", "lblEditEmail", Cnt);
+                Cnt = CheckPassword("txtEditUserName", "lblEditUserName", Cnt);
+
+                if (Cnt == "0") {
+                    var json = {
+
+                        "FullName": $("#txtEditFullName").val(),
+                        "UserName": $("#txtEditUserName").val(),
+                        "ContactNo": $("#txtEditContactNo").val(),
+                        "Email": $("#txtEditEmail").val()
+
+                    }
+                    console.log(json);
+                    $.ajax({
+                        url: "@Url.Content("~/RESTAPI/AdMaster/AdminEditProfile/")" + getCookie("AdminId"),
+                        contentType: "application/json",
+                        type: "POST",
+                        data: JSON.stringify(json),
+                        success: function (res) {
+                            console.log(res);
+                            
+                            if (res == "Saved") {
+                                alert(res);
+                                setCookie("AdminFullName", $("#txtEditFullName").val(), 30);
+                                setCookie("AdminUserName", $("#txtEditUserName").val(), 30);
+                                setCookie("AdminContactNo", $("#txtEditContactNo").val(), 30);
+                                setCookie("AdminEmail", $("#txtEditEmail").val(), 30);
+                                $("#AdminEditModal").modal("hide");
+                                window.location.href = "@Url.Content("~/Admin/Admin")";
+                                
+                            }
+                        }
+                    });
+                   
+                }
+            });
+        });
+    </script>
+</body>
+
+
+<!-- Mirrored from iqonic.design/themes/metorik/html/blank-page.html by HTTrack Website Copier/3.x [XR&CO'2014], Sun, 23 Feb 2020 13:02:11 GMT -->
+</html>

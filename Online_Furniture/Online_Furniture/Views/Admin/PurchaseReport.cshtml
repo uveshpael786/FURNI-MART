@@ -1,0 +1,114 @@
+﻿
+@{
+    ViewData["Title"] = "PurchaseReport";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<div id="content-page" class="content-page">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <strong>Purchase Report</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-4 mb-2">
+                        <b>From</b><span id="lbldtFrom">*</span>
+                        <input type="date" name="dtFrom" id="dtFrom" class="form-control" />
+                    </div>
+                    <div class="col-lg-4 mb-2">
+                        <b>To</b><span id="lbldtTo">*</span>
+                        <input type="date" name="dtTo" id="dtTo" class="form-control" />
+                    </div>
+                    <div class="col-lg-4 mb-2">
+                        <button type="button" id="btnReport" name="btnReport" class="btn btn-primary btn-lg">Get Data</button>
+                        <button type="button" id="btnExcel" name="btnExcel" class="btn btn-primary btn-lg">Export to Excel</button>
+                    </div>
+                    <div class="col-lg-12 table table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <td colspan="8" class="text-center">
+                                        <h3>Purchase Report</h3>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="8" class="text-center">
+                                        <b id="lblDuration"></b>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Vendor</th>
+                                    <th>BillNo</th>
+                                    <th>Gross ⟨₹⟩</th>
+                                    <th>Gst ⟨₹⟩</th>
+                                    <th>Total ⟨₹⟩</th>
+                                    <th>GST</th>
+                                    <th>Date</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchaseList">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function(){
+
+
+        $("#btnExcel").click(function(){
+            let table = document.getElementsByTagName("table");
+            console.log(table);
+            debugger;
+            TableToExcel.convert(table[0], {
+                name: `PurchaseReport.xlsx`,
+                sheet: {
+                    name: 'PurchaseReport'
+                }
+            });
+        });
+
+
+        $("#btnReport").click(function(){
+            var Cnt=0;
+            Cnt = IsEmpty("dtFrom", "lbldtFrom", Cnt);
+            Cnt = IsEmpty("dtTo", "lbldtTo", Cnt);
+            if(Cnt == 0)
+            {
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/PurchMaster/GetPurchaseReport")",
+                    contentType: "application/json",
+                    type: "POST",
+                    data: JSON.stringify({
+                        "dtFrom": $("#dtFrom").val(),
+                        "dtTo": $("#dtTo").val()
+                    }),
+                    success: function (res) {
+                        console.log(res);
+                        $("#purchaseList").empty();
+                        res = JSON.parse(JSON.stringify(res));
+                        $("#lblDuration").html("Purchase Report from " + $("#dtFrom").val() + " to " + $("#dtTo").val());
+                        res.map(o => {
+                            $("#purchaseList").append("<tr>" +
+                                "<td>" + o.businessName + "</td>" +
+                                "<td>" + o.billNo + "</td>" +
+                                "<td>" + o.grossAmt + "</td>" +
+                                "<td>" + o.gstAmt + "</td>" +
+                                "<td>" + o.total + "</td>" +
+                                "<td>" + o.gstType + "</td>" +
+                                "<td>" + setData(o.billDate) + "</td>" +
+                                "<td>" + o.remarks + "</td>" +
+                                "</tr>");
+                        });
+                    }
+                });
+            }
+        });
+    });
+</script>

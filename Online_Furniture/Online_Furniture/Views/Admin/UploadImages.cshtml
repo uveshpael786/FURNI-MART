@@ -1,0 +1,117 @@
+﻿
+@{
+    ViewData["Title"] = "UploadImages";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<div id="content-page" class="content-page">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#myModal">Add Furniture Image</button>
+            </div>
+        </div>
+        <div class="row" id="furnitureImages">
+
+        </div>
+        
+    </div>
+</div>
+<!-- Modal -->
+<div id="myModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                
+                <h4 class="modal-title">Add Furniture Image</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <b>Upload image</b>
+                <input type="file" id="txtFile" onchange="enc(this)" name="txtFile" class="form-control" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnSave" class="btn btn-primary" data-dismiss="modal">Save</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+        //No images found
+    function getImages(){
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/FurImages/GetImages/")@ViewBag.FurnitureId" ,
+            type: "GET",
+            success: function (res) {
+                $("#furnitureImages").empty();
+                res.map(o=> {
+                    $("#furnitureImages").append('<div class="col-md-3 mb-2">' +
+                                                    '<div class="card">' +
+                                                        '<div class="card-body">' +
+                                                            '<img style="width: 100%; height: 200px;" src="@Url.Content("~/Furniture/")' + o.furPhoto + '.png" />' +
+                                                            '<i onclick="deleteFurnitureImages(' + o.id + ')" class="fas fa-trash"></i>' +
+                                                        '</div>' +
+                                                    '</div>' + 
+                                                  '</div>');
+                });
+            }
+        })
+    }
+
+    getImages();
+
+    function deleteFurnitureImages(Id)
+    {
+        if (confirm("Are You Sure Want to Delete...?"))
+        {
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/FurImages/DeleteImages/")" + Id,
+                type: "DELETE",
+                success: function (res) {
+                    getImages();
+                }
+            });
+        }
+    }
+    function ClearForm(){
+        $("#txtFile").val("");
+    }
+    let base64String = "";
+    $(document).ready(function(){
+        $("#btnSave").click(function(){
+            var jsonData = {
+                "FurnitureId": @ViewBag.FurnitureId,
+                "FurPhoto": base64String
+            }
+
+            console.log(jsonData);
+
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/FurImages/UploadImages")",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(jsonData),
+                success: function (res) {
+                    getImages();
+                    alert(res);
+                    ClearForm();
+                }
+            })
+        });
+    });
+
+    function enc(element) {
+        let reader = new FileReader();
+        let f = element.files[0];
+        reader.onloadend = function () {
+            base64String = reader.result.replace("data:", "").replace(/^.+,/, "");
+        }
+        reader.readAsDataURL(f);
+    }
+
+</script>

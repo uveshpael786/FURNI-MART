@@ -1,0 +1,281 @@
+﻿@{
+    ViewData["Title"] = "StockEntry";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<div id="content-page" class="content-page">
+    <input type="hidden" id="txtId" value="0" />
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <strong>Stock Entry</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12 mb-2">
+                        <button type="button" class="btn btn-primary btn-lg mb-3" data-toggle="modal" data-target="#StockModal">New Stock</button>
+                    </div>
+                    <div class="col-lg-12 table table-responsive">
+                        <table id="datatable" class="table table-bordered">
+                            <thead>
+                                <tr>
+
+                                    <th>Furniture</th>
+                                    
+                                    <th>HSN</th>
+                                    <th>Color</th>
+                                    <th>Quantity</th>
+                                    <th>CP</th>
+                                    <th>SP</th>
+                                    <th>Stock Value</th>
+                                    <th>Date</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="StockModal" class="modal fade" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Stock Details</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <b>Furniture</b><span id="lblFurnitures">*</span>
+                        <select class="form-control" id="txtFurnitures">
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <b>Inward Date</b><span id="lblDate">*</span>
+                        <input type="date" id="txtDate" name="txtDate" class="form-control" />
+                    </div>
+                    <div class="col-md-12 mb-2">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Material</th>
+                                <td><span id="lblMaterial"></span></td>
+                                <th>Dimension</th>
+                                <td> <span id="lblDimension"></span></td>
+                            </tr>
+                            <tr>
+                                <th>Color</th>
+                                <td><span id="lblColor"></span></td>
+                                <th>HSN</th>
+                                <td><span id="lblHSN"></span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <b>Quantity</b><span id="lblQty">*</span>
+                        <input type="number" id="txtQty" name="txtQty" class="form-control" />
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <b>Cost Price</b><span id="lblCostPrice">*</span>
+                        <input type="text" id="txtCostPrice" name="txtCostPrice" class="form-control" />
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <b>Sale Price</b><span id="lblSalePrice">*</span>
+                        <input type="text" id="txtSalePrice" name="txtSalePrice" class="form-control" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnSave" class="btn btn-primary" data-dismiss="modal">Save</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var dt = $("#datatable").DataTable({
+        "ajax": {
+            url: "@Url.Content("~/RESTAPI/StkMaster/GetStock/")@ViewBag.PurchaseMasterId",
+            dataSrc: ""
+        },
+        "columns": [
+            { data: "name" },
+            
+            { data: "hsnCode" },
+            { data: "color" },
+            { data: "qty" },
+            { data: "costPrice" },
+            { data: "salePrice" },
+            { data: "stockValue" },
+            { data: "inwardDate" },
+            {data:"id"},
+            { data: "id" }
+        ],
+        "columnDefs":[
+            {
+                targets: 0,
+                render: function (data, type, full, meta) {
+                    return full["name"]+ "<br/>" + full["material"]+ "<i>(" + full["dimension"]+")</i>";
+                }
+            },
+            {
+                targets: 7,
+                render: function (data, type, meta, full) {
+                    return setData(data);
+                }
+            },
+            {
+                targets: 8, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = 'getStock(' + data + ')';
+                    return "<i style='font-size: 20px;' data-toggle='modal' data-target='#StockModal' onClick='" + method + "' class='fas fa-edit'></i>";
+                }
+            },
+            {
+                targets: 9, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = 'DeleteStock(' + data + ')';
+                    return "<i style='font-size: 20px;'  onClick='" + method + "' class='fas fa-trash'></i>";
+                }
+            }
+        ]
+    });
+    function DeleteStock(Id) {
+        if (confirm("Are you sure to delete?")) {
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/StkMaster/DeleteStock/")" + Id,
+                contentType: "application/json",
+                type: "DELETE",
+                success: function (res) {
+                    alert(res);
+                    dt.ajax.reload(null, false);
+                }
+            });
+        }
+    }
+    function ClearForm() {
+        $("#txtId").val("0");
+        $("#txtDate").val("");
+        $("#txtQty").val("");
+        $("#txtCostPrice").val("");
+        $("#txtSalePrice").val("");
+        $("#btnSave").html("Save");
+    }
+    function getStock(Id) {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/StkMaster/DetailStock/")" + Id,
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                $("#txtId").val(Id);
+                $("#txtFurnitures").val(res.furnitureId);
+                $("#txtDate").val(setInputData(res.inwardDate));
+                $("#txtQty").val(res.qty);
+                $("#txtCostPrice").val(res.costPrice);
+                $("#txtSalePrice").val(res.salePrice);
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/Furnitures/detailFurniture/")" + res.furnitureId,
+                    contentType: "application/json",
+                    type: "GET",
+                    success: function (res) {
+                        $("#lblMaterial").html(res.material);
+                        $("#lblDimension").html(res.dimension);
+                        $("#lblColor").html(res.color);
+                        $("#lblHSN").html(res.hsnCode);
+                    }
+                });
+                $("#btnSave").html("Update");
+            }
+        });
+    }
+    function GetFurnitures() {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/Furnitures/GetFurniture")",
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                res = JSON.parse(JSON.stringify(res));
+                $("#txtFurnitures").append("<option value=''>Select Furniture</option>");
+                res.map(o => {
+                    $("#txtFurnitures").append("<option value='" + o.id + "'>" + o.name + "</option>");
+                });
+            }
+        });
+    }
+    GetFurnitures();
+
+    $(document).ready(function () {
+        $("#txtFurnitures").change(function () {
+
+            if ($("#txtFurnitures").val() != "") {
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/Furnitures/detailFurniture/")" + $("#txtFurnitures").val(),
+                    contentType: "application/json",
+                    type: "GET",
+                    success: function (res) {
+                        $("#lblMaterial").html(res.material);
+                        $("#lblDimension").html(res.dimension);
+                        $("#lblColor").html(res.color);
+                        $("#lblHSN").html(res.hsnCode);
+                    }
+                });
+            }
+            else {
+                $("#lblMaterial").html("");
+                $("#lblDimension").html("");
+                $("#lblColor").html("");
+                $("#lblHSN").html("");
+            }
+
+        });
+
+        $("#btnSave").click(function () {
+            var Cnt = 0;
+
+            Cnt = IsEmpty("txtFurnitures", "lblFurnitures", Cnt);
+            Cnt = IsEmpty("txtDate", "lblDate", Cnt);
+            Cnt = IsEmpty("txtQty", "lblQty", Cnt);
+            Cnt = IsEmpty("txtCostPrice", "lblCostPrice", Cnt);
+            Cnt = IsEmpty("txtSalePrice", "lblSalePrice", Cnt);
+
+
+            if (Cnt == 0) {
+                var Json = {
+                    "Id": $("#txtId").val(),
+                    "FurnitureId": $("#txtFurnitures").val(),
+                    "PurchaseMasterId": @ViewBag.PurchaseMasterId,
+                    "Qty": $("#txtQty").val(),
+                    "CostPrice": $("#txtCostPrice").val(),
+                    "SalePrice": $("#txtSalePrice").val(),
+                    "InwardDate": $("#txtDate").val()
+                };
+
+                var Path = "NewStock";
+
+                if ($("#txtId").val() != "0") {
+                    Path = "EditStock";
+                }
+                console.log(Json);
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/StkMaster/")" + Path,
+                    contentType: "application/json",
+                    type: "POST",
+                    data: JSON.stringify(Json),
+                    success: function (res) {
+                        alert(res);
+                        if (res == "Saved") {
+                            ClearForm();
+                            dt.ajax.reload(null, false);
+                            $("#StockModal").modal("hide");
+                        }
+                    }
+                });
+            }
+        });
+    });
+</script>

@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "orders";
+    Layout = "~/Views/_UserLayout.cshtml";
+}
+
+<div id="site-main" class="site-main">
+    <div id="main-content" class="main-content">
+        <div id="primary" class="content-area">
+            <div id="title" class="page-title">
+                <div class="section-container">
+                    <div class="content-title-heading">
+                        <h1 class="text-title-heading">
+                            Orders
+                        </h1>
+                    </div>
+                    <div class="breadcrumbs">
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div id="content" class="site-content" role="main">
+                <div class="section-padding">
+                    <div class="section-container p-l-r">
+                        <div class="shop-cart">
+                            <div class="row">
+                                <div class="col-xl-12">
+                                    <form class="cart-form" action="#" method="post">
+                                        <div class="table-responsive">
+                                            <table class="cart-items table" cellspacing="0">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="product-thumbnail">Order #</th>
+                                                        <th class="product-price">Qty</th>
+                                                        <th class="product-price">Total</th>
+                                                        <th class="product-quantity">GST</th>
+                                                        <th class="product-subtotal">Net Total</th>
+                                                        <th class="product-subtotal">Payment Mode</th>
+                                                        <th class="product-subtotal">Ref. No.</th>
+                                                        <th class="product-remove">Order Date</th>
+                                                        <th class="product-remove">Status</th>
+                                                        <th class="product-remove"></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="cartList">
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getCart() {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/Orders/customerOrders/")" + getCookie("UserId"),
+            type: "GET",
+            success: function (res) {
+                $("#cartList").empty();
+                res.map(o => {
+                    $("#cartList").append('<tr><td>' + o.id + '</td>' +
+                        '<td>' + o.qty + '</td>' +
+                        '<td>' + o.total + '</td>' +
+                        '<td>' + o.gst + '</td>' +
+                        '<td>' + o.netTotal + '</td>' +
+                        '<td>' + o.paymentMode + '</td>' +
+                        '<td>' + o.refNo + '</td>' +
+                        '<td>' + setData(o.orderDate) + '</td>' +
+                        '<td>' + o.status + '</td>' +
+                        '<td><a href="@Url.Content("~/User/OrderDetails/")'+ o.id +'"><i class=' +' "fas fa-list"></i></a></td>'+
+                    '</tr>');
+                });
+            }
+        });
+    }
+    getCart();
+</script>

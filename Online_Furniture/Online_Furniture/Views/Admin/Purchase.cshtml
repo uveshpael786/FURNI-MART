@@ -1,0 +1,361 @@
+﻿@{
+    ViewData["Title"] = "Purchase";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<div id="content-page" class="content-page">
+    <input type="hidden" id="txtId" value="0" />
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <strong>Purchases</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <button type="button" class="btn btn-primary btn-lg mb-3" data-toggle="modal" data-target="#myModal">New Purchase</button>
+                    </div>
+                    <div class="col-lg-12 table table-responsive">
+                        <table id="datatable" class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Vendor</th>
+                                    <th>BillNo</th>
+                                    <th>Gross ⟨₹⟩</th>
+                                    <th>Gst ⟨₹⟩</th>
+                                    <th>Total ⟨₹⟩</th>
+                                    <th>Dues ⟨₹⟩</th>
+                                    <th>GST</th>
+                                    <th>Date</th>
+                                    <th>Remarks</th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="myModal" class="modal fade" role="dialog">
+    <div class="modal-dialog modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">New Purchase</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <b>Bill No.</b><span id="lblBillNo">*</span>
+                        <input type="text" id="txtBillNo" name="txtBillNo" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <b>Bill Date</b><span id="lblBillDate">*</span>
+                        <input type="date" max="@ViewBag.currentDate" id="txtBillDate" name="txtBillDate" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <b>Vendor Name</b><span id="lblVendorName">*</span>
+                        <select id="VendorName" class="form-control"></select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <b>Gross Amount</b><span id="lblGrossAmt">*</span>
+                        <input type="text" onkeypress="return isNumberKey(this)" id="txtGrossAmt" name="txtGrossAmt" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <b>Gst Type</b><span id="lblGstType">*</span>
+                        <select id="txtGstType" name="txtGstType" class="form-control">
+                            <option value="IGST">IGST</option>
+                            <option value="SGST & CGST">SGST & CGST</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <b>Gst Amount</b><span id="lblGstAmt">*</span>
+                        <input type="text" id="txtGstAmt" name="txtGstAmt" onkeypress="return isNumberKey(this)" class="form-control" />
+                    </div>
+
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <b>Remarks</b><span id="lblRemarks">*</span>
+                        <textarea type="text" id="txtRemarks" name="txtRemarks" class="form-control">
+                        </textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnSave" class="btn btn-primary" data-dismiss="modal">Save</button>
+                <button type="button" onclick="clearForm()" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<input type="hidden" value="0" id="txtDues" />
+
+<div id="PaymentInstallment" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Installments</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12 mb-2">
+                        <b>Amount</b><span id="lblAmt">*</span>
+                        <input type="text" id="txtAmt" name="txtAmt" class="form-control" />
+                    </div>
+                    <div class="col-md-12 mb-2">
+                        <b>Payment Mode</b><span id="lblType">*</span>
+                        <select id="txtType" name="txtType" class="form-control">
+                            <option value="Cash">Cash</option>
+                            <option value="Bank">Bank</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12 mb-2">
+                        <b>Ref. No.</b>
+                        <input type="text" id="txtRefNo" name="txtRefNo" class="form-control" />
+                    </div>
+                    <div class="col-md-12 mb-2">
+                        <b>Payment Date</b><span id="lblPaymentDate">*</span>
+                        <input type="date" id="txtPaymentDate" name="txtPaymentDate" class="form-control" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnInstallmentSave" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+    function getVendorName() {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/Vendors/GetVendor")",
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                res = JSON.parse(JSON.stringify(res));
+                res.map(o => {
+                    $("#VendorName").append("<option value='" + o.id + "'>" + o.businessName + "</option>");
+                });
+            }
+        });
+    }
+    getVendorName();
+    var dt = $("#datatable").DataTable({
+        "ajax": {
+            "url": "@Url.Content("~/RESTAPI/PurchMaster/GetPurchase")",
+            "dataSrc": ""
+        },
+        "columns": [
+            { data: "businessName" },
+            { data: "billNo" },
+            { data: "grossAmt" },
+            { data: "gstAmt" },
+            { data: "total" },
+            { data: "dues" },
+            { data: "gstType" },
+            { data: "billDate" },
+            { data: "remarks" },
+            { data: "id" },
+            { data: "id" },
+            { data: "id" },
+            {data:"id"}
+        ],
+        "columnDefs": [
+            {
+                targets: 7,
+                render: function (data, type, meta, full) {
+                    return setData(data);
+                }
+            },
+            {
+                targets: 9, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = 'DetailPurchase(' + data + ')';
+                    return "<i style='font-size: 20px;' data-toggle='modal' data-target='#myModal' onClick='" + method + "' class='fas fa-edit'></i>";
+                }
+            },
+            {
+                targets: 10, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = 'confirmDelete(' + data + ')';
+                    return "<i style='font-size: 20px;' onClick='" + method + "' class='fas fa-trash'></i>";
+                }
+            },
+            {
+                targets: 11, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = 'openIstallmentPopup(' + data + ', "' + meta["dues"] + '")';
+                    return "<i style='font-size: 20px;' onClick='" + method + "' class='fas fa-rupee-sign'></i>";
+                }
+            },
+            {
+                targets: 12, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    return "<a href='@Url.Content("~/Admin/StockEntry/")"+ data +"'><i style='font - size: 20px; '  class='fas fa-box'></i></a>";
+                }
+            }
+        ]
+
+    });
+
+
+    function openIstallmentPopup(Id, dues) {
+        $("#txtId").val(Id);
+        if (dues > 0) {
+            $("#txtDues").val(dues);
+            $("#txtAmt").val(dues);
+            $("#PaymentInstallment").modal("show");
+        }
+    }
+
+    function confirmDelete(Id) {
+        if (confirm("Are You Sure Want to Delete....!")) {
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/PurchMaster/DeletePurchase/")" + Id,
+                contentType: "application/json",
+                type: "DELETE",
+                success: function (res) {
+                    alert(res);
+                    dt.ajax.reload(null, false);
+                }
+            });
+        }
+    }
+    function DetailPurchase(Id) {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/PurchMaster/DetailPurchase/")" + Id,
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                $("#txtId").val(Id);
+                $("#txtBillNo").val(res.billNo);
+                $("#VendorName").val(res.vendorId);
+                $("#txtGrossAmt").val(res.grossAmt);
+                $("#txtGstType").val(res.gstType);
+                $("#txtRemarks").val(res.remarks);
+                $("#txtBillDate").val(setInputData(res.billDate));
+                $("#txtGstAmt").val(res.gstAmt);
+                $("#btnSave").html("Update");
+            }
+        });
+    }
+    function clearForm() {
+        $("#txtId").val("0");
+        $("#txtBillNo").val("");
+        $("#VendorName").val("");
+        $("#txtGrossAmt").val("");
+        $("#txtGstType").val("");
+        $("#txtRemarks").val("");
+        $("#txtGstAmt").val("");
+        $("#txtBillDate").val("");
+        $("#btnSave").html("Save");
+    }
+    
+    $(document).ready(function () {
+
+        $("#btnInstallmentSave").click(function () {
+            var Cnt = 0;
+            Cnt = IsEmpty("txtAmt", "lblAmt", Cnt);
+            Cnt = IsEmpty("txtType", "lblType", Cnt);
+            Cnt = IsEmpty("txtPaymentDate", "lblPaymentDate", Cnt);
+
+            if (Cnt == 0) {
+                var amt = parseFloat($("#txtAmt").val());
+                var dues = parseFloat($("#txtDues").val());
+                
+                if (amt <= dues) {
+                    $("#lblAmt").html("*");
+                    var Json = {
+                        "PurchaseMasterId": $("#txtId").val(),
+                        "Amount": $("#txtAmt").val(),
+                        "PaymentMode": $("#txtType").val(),
+                        "RefNo": $("#txtRefNo").val(),
+                        "PaymentDate": $("#txtPaymentDate").val()
+                    };
+                    console.log(Json);
+                    $.ajax({
+                        url:"@Url.Content("~/RESTAPI/PurchPayment/NewPurchPayment")",
+                        type:"POST",
+                        contentType:"application/json",
+                        data:JSON.stringify(Json),
+                        success:function(res){
+                            alert(res);
+                            dt.ajax.reload(null, false);
+                            $("#PaymentInstallment").modal("hide");
+                        }
+                    })
+                }
+                else {
+                    $("#lblAmt").html("Not More than " + dues);
+                }
+               
+            }
+        });
+
+        $("#btnSave").click(function () {
+            var Cnt = 0;
+            Cnt = IsEmpty("txtBillNo", "lblBillNo", Cnt);
+            Cnt = IsEmpty("VendorName", "lblVendorName", Cnt);
+            Cnt = IsEmpty("txtGrossAmt", "lblGrossAmt", Cnt);
+            Cnt = IsEmpty("txtGstType", "lblGstType", Cnt);
+            Cnt = IsEmpty("txtGstAmt", "lblGstAmt", Cnt);
+            Cnt = IsEmpty("txtRemarks", "lblRemarks", Cnt);
+            Cnt = IsEmpty("txtBillDate", "lblBillDate", Cnt);
+            var json = {
+                "Id": $("#txtId").val(),
+                "BillNo": $("#txtBillNo").val(),
+                "VendorId": $("#VendorName").val(),
+                "GrossAmt": $("#txtGrossAmt").val(),
+                "GstType": $("#txtGstType").val(),
+                "GstAmt": $("#txtGstAmt").val(),
+                "Remarks": $("#txtRemarks").val(),
+                "BillDate": $("#txtBillDate").val()
+            };
+
+            console.log(json);
+            var Path = "NewPurchase";
+
+            if ($("#txtId").val() != "0") {
+                Path = "EditPurchase";
+            }
+
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/PurchMaster/")" + Path,
+                contentType: "application/json",
+                type: "POST",
+                data: JSON.stringify(json),
+                success: function (res) {
+                    if(res=='Saved')
+                    {
+                        alert(res);
+                        clearForm();
+                        dt.ajax.reload(null, false);
+                        $("#myModal").modal("hide");
+                    }
+                }
+            });
+        });
+    });
+</script>
+

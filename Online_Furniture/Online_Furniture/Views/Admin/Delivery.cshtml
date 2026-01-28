@@ -1,0 +1,142 @@
+﻿@{
+    ViewData["Title"] = "Delivery";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<div id="content-page" class="content-page">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <strong>Delivery details</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-12 mb-3">
+                        <button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#DeliveryModal">Delivery Boy</button>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12 table table-responsive">
+                        <table id="DeliveryTable" class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Vehicle</th>
+                                    <th>Start Trip</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="DeliveryModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header mt-3">
+                <h4 class="modal-title">Delivery details</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <b>Delivery boy</b><span id="lblDeliveryBoy">*</span>
+                        <select id="SelectDBoy" class="form-control">
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <b>Stat Trip</b><span id="lblStartTrip">*</span>
+                        <input type="datetime-local" id="txtStartTrip" class="form-control" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnDeliverySave" class="btn btn-primary" data-dismiss="modal">Save</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    var dt = $("#DeliveryTable").DataTable({
+        ajax: {
+            url: "@Url.Content("~/RESTAPI/Delivery/GetDelivery")",
+            dataSrc: ""
+        },
+        columns: [
+
+            { data: "fullName" },
+            { data: "vehicleName" },
+            { data: "startTrip" },
+            { data: "id" }
+        ],
+        columnDefs: [
+            {
+                targets: 3, orderable: false, searchable: false, 
+                render: function(data, type, full, meta){
+                    return "<a href='@Url.Content("~/Admin/DeliveryDetail/")"+ data +"'><i class='fas fa-list'></i></a>";
+                }
+            },
+            {
+                targets: 2, orderable: false, searchable: false,
+                render: function (data, type, full, meta) {
+                    return setData(data);
+                }
+            }
+        ]
+    });
+    function getDeliveryBoy() {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/DBoy/GetDBoy")",
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                res = JSON.parse(JSON.stringify(res));
+                res.map(o => {
+                    if (o.status == "Active") {
+                        $("#SelectDBoy").append("<option value='" + o.id + "'>" + o.fullName + "</option>");
+                    }
+                });
+            }
+        });
+    }
+    getDeliveryBoy();
+    $(document).ready(function () {
+        $("#btnDeliverySave").click(function () {
+            var Cnt = 0;
+            Cnt = IsEmpty("SelectDBoy", "lblDeliveryBoy", Cnt);
+            Cnt = IsEmpty("txtStartTrip", "lblStartTrip", Cnt);
+
+            if (Cnt == "0") {
+                var json = {
+                    "DeliveryBoyId": $("#SelectDBoy").val(),
+                    "StartTrip": $("#txtStartTrip").val()
+                }
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/Delivery/NewDelivery")",
+                    contentType: "application/json",
+                    type: "POST",
+                    data: JSON.stringify(json),
+                    success: function (res) {
+                        alert(res);
+                        dt.ajax.reload(null, false);
+                        $("#SelectDBoy").val("");
+                        $("#txtStartTrip").val("");
+                        $("#DeliveryModal").modal("hide");
+                    }
+                });
+            }
+        });
+    });
+</script>

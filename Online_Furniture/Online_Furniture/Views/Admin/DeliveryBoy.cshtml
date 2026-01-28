@@ -1,0 +1,252 @@
+﻿@{
+    ViewData["Title"] = "DeliveryBoy";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<div id="content-page" class="content-page">
+    <input type="hidden" value="0" id="txtId" />
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <strong>Delivery Boy</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <button type="button" class="btn btn-primary btn-lg mb-3" data-toggle="modal" data-target="#DBoyModal">New Delivery Boy</button>
+                    </div>
+                    <div class="col-lg-12 table table-responsive">
+                        <table id="datatable" class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Address</th>
+                                    <th>Contact No</th>
+                                    <th>Email</th>
+                                    <th>Driving Liscense</th>
+                                    <th>Liscense Expiry</th>
+                                    <th>Vehicle No</th>
+                                    <th>Vehicle Name</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="DBoyModal" class="modal fade" role="dialog">
+    <div class="modal-dialog modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Delivery Boy</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <b>Full Name</b><span id="lblFullName">*</span>
+                        <input type="text" id="txtFullName" onkeypress="return isAlphabetKey(this)" name="txtFullName" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>Address</b><span id="lblAddress">*</span>
+                        <input type="text" id="txtAddress" name="txtAddress" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>Contact No</b><span id="lblContactNo">*</span>
+                        <input type="text" id="txtContactNo" onkeypress="return isNumberKey(this)" name="txtContactNo" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>Email</b><span id="lblEmail">*</span>
+                        <input type="text" id="txtEmail" name="txtEmail" class="form-control" />
+
+                    </div>
+                    <div class="col-md-6">
+                        <b>Driving Liscense No</b><span id="lblDLNo">*</span>
+                        <input type="text" id="txtDLNo" name="txtDLNo" class="form-control" />
+
+                    </div>
+                    <div class="col-md-6">
+                        <b>Liscense Expiry</b><span id="lblLiscenseExpiry">*</span>
+                        <input type="date" id="txtLiscenseExpiry" min="@ViewBag.currentDate" name="txtLiscenseExpiry" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>Vehicle No</b><span id="lblVehicleNo">*</span>
+                        <input type="text" id="txtVehicleNo" name="txtVehicleNo" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>Vehicle Name</b><span id="lblVehicleName">*</span>
+                        <input type="text" id="txtVehicleName" name="txtVehicleName" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <b>Status</b><span id="lblStatus">*</span>
+                        <select id="txtStatus" name="txtStatus" class="form-control">
+                            <option value="">Select Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnSave" class="btn btn-primary">Save</button>
+                <button type="button" onclick="ClearForm()" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    var dt = $("#datatable").DataTable({
+        "ajax": {
+            "url": "@Url.Content("~/RESTAPI/DBoy/GetDBoy")",
+            "dataSrc": ""
+        },
+        "columns": [
+            { data: "fullName" },
+            { data: "address" },
+            { data: "contactNo" },
+            { data: "email" },
+            { data: "drivingLiscenseNo" },
+            { data: "liscenseExpiry" },
+            { data: "vehicleNo" },
+            { data: "vehicleName" },
+            { data: "status" },
+            { data: "id" },
+            { data: "id" }
+        ],
+        "columnDefs": [
+            {
+                targets: 5,
+                render: function (data, type, meta,full) {
+                    return setData(data);
+                }
+            },
+            {
+                targets: 9, orderable: false, searchable: false,
+                render: function (data, type, meta,full) {
+                    var method = 'getDBoy('+ data +')';
+                    return '<i style="font-size: 20px;" data-toggle="modal" data-target="#DBoyModal" onClick="' + method + '" class="fas fa-edit"></i>';
+                }
+            },
+            {
+                targets: 10, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = 'ConfirmDelete(' + data + ')';
+                    return '<i style="font-size: 20px;"  onClick="' + method + '" class="fas fa-trash"></i>';
+                }
+            }
+        ]
+    });
+    function ConfirmDelete(id)
+    {
+        if(confirm("Are you sure to delete?"))
+        {
+            $.ajax({
+                url:"@Url.Content("~/RESTAPI/DBoy/DeleteDBoy/")"+ id,
+                contentType:"application/json",
+                type:"DELETE",
+                success:function(res){
+                    alert(res);
+                    dt.ajax.reload(null, false);
+                }
+            })
+        }
+    }
+    
+    function getDBoy(id)
+    {
+        $.ajax({
+            url:"@Url.Content("~/RESTAPI/DBoy/DetailDBoy/")" + id,
+            type:"GET",
+            contentType: "application/json",
+            success:function(res){
+                $("#txtId").val(id);
+                $("#txtFullName").val(res.fullName);
+                $("#txtAddress").val(res.address);
+                $("#txtContactNo").val(res.contactNo);
+                $("#txtEmail").val(res.email);
+                $("#txtDLNo").val(res.drivingLiscenseNo);
+                $("#txtLiscenseExpiry").val(setInputData(res.liscenseExpiry));
+                $("#txtVehicleNo").val(res.vehicleNo);
+                $("#txtVehicleName").val(res.vehicleName);
+                $("#txtStatus").val(res.status);
+                $("#btnSave").html("Update");
+            }
+        });
+    }
+    function ClearForm()
+    {
+        $("#txtId").val("0");
+        $("#txtFullName").val("");
+        $("#txtAddress").val("");
+        $("#txtContactNo").val("");
+        $("#txtEmail").val("");
+        $("#txtDLNo").val("");
+        $("#txtLiscenseExpiry").val("");
+        $("#txtVehicleNo").val("");
+        $("#txtVehicleName").val("");
+        $("#txtStatus").val("");
+        $("#btnSave").html("Save");
+    }
+    $(document).ready(function () {
+        $("#btnSave").click(function () {
+            var Cnt = 0;
+            Cnt = IsEmpty("txtFullName", "lblFullName", Cnt);
+            Cnt = IsEmpty("txtAddress", "lblAddress", Cnt);
+            Cnt = IsEmpty("txtContactNo", "lblContactNo", Cnt);
+            Cnt = IsEmpty("txtEmail", "lblEmail", Cnt);
+            Cnt = IsEmpty("txtDLNo", "lblDLNo", Cnt);
+            Cnt = IsEmpty("txtLiscenseExpiry", "lblLiscenseExpiry", Cnt);
+            Cnt = IsEmpty("txtVehicleNo", "lblVehicleNo", Cnt);
+            Cnt = IsEmpty("txtVehicleName", "lblVehicleName", Cnt);
+            Cnt = IsEmpty("txtStatus", "lblStatus", Cnt);
+            Cnt = CheckContactNo("txtContactNo", "lblContactNo", Cnt);
+            Cnt = EmailValidation("txtEmail", "lblEmail", Cnt);
+            Cnt = CheckDrivingLicense("txtDLNo", "lblDLNo", Cnt);
+            Cnt = CheckVehcleNo("txtVehicleNo", "lblVehicleNo", Cnt);
+
+            if (Cnt == 0) {
+                var Path = "NewDBoy";
+                if ($("#txtId").val() != "0") {
+                    Path = "EditDBoy";
+                }
+                var Json = {
+                    "Id": $("#txtId").val(),
+                    "FullName": $("#txtFullName").val(),
+                    "Address": $("#txtAddress").val(),
+                    "ContactNo": $("#txtContactNo").val(),
+                    "Email": $("#txtEmail").val(),
+                    "DrivingLiscenseNo": $("#txtDLNo").val(),
+                    "LiscenseExpiry": $("#txtLiscenseExpiry").val(),
+                    "VehicleNo": $("#txtVehicleNo").val(),
+                    "VehicleName": $("#txtVehicleName").val(),
+                    "Status": $("#txtStatus").val()
+                }
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/DBoy/")" + Path,
+                    contentType: "application/json",
+                    type: "POST",
+                    data: JSON.stringify(Json),
+                    success: function (res) {
+                        if (res == "Saved") {
+                            alert(res);
+                            ClearForm();
+                            $("#DBoyModal").modal("hide");
+                            dt.ajax.reload(null, false);
+                        }
+                    }
+                });
+            }
+        });
+    });
+</script>

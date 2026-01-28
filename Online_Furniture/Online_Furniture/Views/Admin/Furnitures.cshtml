@@ -1,0 +1,291 @@
+﻿@{
+    ViewData["Title"] = "Furnitures";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<form method="post">
+    <input type="hidden" id="txtId" value="0" />
+    <div id="content-page" class="content-page">
+        <div class="container-fluid">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Furnitures</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-12 mb-2">
+                            <button type="button" class="btn btn-primary btn-lg mb-3" data-toggle="modal" data-target="#myModal">New Furniture</button>
+                        </div>
+
+                        <div class="col-md-12 table table-responsive">
+                            <table id="datatable" class="table table-bordered">
+                                <thead>
+                                    <tr>
+
+                                        <th>Category</th>
+                                        <th>Furnitures</th>
+                                        <th>Material</th>
+                                        <th>Color</th>
+                                        <th>Dimension</th>
+                                        <th>Price</th>
+                                        <th>GST</th>
+                                        <th>HSNCode</th>
+                                        <th>Discount</th>
+
+                                        <th style="width: 30px"></th>
+                                        <th style="width: 30px"></th>
+                                        <th style="width: 30px"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="myModal" class="modal fade" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+
+                    <h4 class="modal-title">Add Furniture</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="row">
+                        <div class="col-lg-9 mb-2">
+                            <b>Furnitures</b><span id="lblFurnitures">*</span>
+                            <input type="text" class="form-control" id="txtFurnitures" />
+                        </div>
+                        <div class="col-lg-3 mb-2">
+                            <b>Category</b><span id="lblCategories">*</span>
+                            <select class="form-control" id="txtCategories">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-5 mb-2">
+                            <b>Material</b><span id="lblMaterial">*</span>
+                            <input type="text" class="form-control" id="txtMaterial" />
+                        </div>
+                        <div class="col-lg-4 mb-2">
+                            <b>Color</b><span id="lblColor">*</span>
+                            <input type="text" class="form-control" id="txtColor" />
+                        </div>
+                        <div class="col-lg-3 mb-2">
+                            <b>Dimension</b><span id="lblDimension">*</span>
+                            <input type="text" class="form-control" id="txtDimension" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-3 mb-2">
+                            <b>Price</b><span id="lblPrice">*</span>
+                            <input type="text" onkeypress="return isNumberKey(this)" class="form-control" id="txtPrice" />
+                        </div>
+                        <div class="col-lg-2 mb-2">
+                            <b>GST</b><span id="lblGST">*</span>
+                            <input type="text" onkeypress="return isNumberKey(this)" class="form-control" id="txtGST" />
+                        </div>
+                        <div class="col-lg-4 mb-2">
+                            <b>HSNCode</b><span id="lblHSNCode">*</span>
+                            <input type="text" onkeypress="return isNumberKey(this)" class="form-control" id="txtHSNCode" />
+                        </div>
+                        <div class="col-lg-3 mb-2">
+                            <b>Discount</b><span id="lblDiscount">*</span>
+                            <input type="text" onkeypress="return isNumberKey(this)" class="form-control" id="txtDiscount" />
+                        </div>
+                        <div class="col-lg-12 mb-2">
+                            <b>Description</b><span id="lblDesc">*</span>
+                            <textarea class="form-control" id="txtDesc"></textarea>
+                        </div>
+                    </div>
+
+
+                </div>
+                <div class="modal-footer">
+                    <div class="col-lg-12 mb-2">
+                        <button type="button" id="btnSave" class="btn btn-primary btn-lg">Save</button>
+                        <button type="button" onclick="clearForm()" class="btn btn-danger btn-lg" data-dismiss="modal">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>
+<script>
+
+    var dt = $("#datatable").DataTable({
+        "ajax": {
+            "url": "@Url.Content("~/RESTAPI/Furnitures/GetFurniture")",
+            "dataSrc": ""
+        },
+        "columns": [
+
+            { data: "categoryName" },
+            { data: "name" },
+            { data: "material" },
+            { data: "color" },
+            { data: "dimension" },
+            { data: "price" },
+            { data: "gst" },
+            { data: "hsnCode" },
+            { data: "discount" },
+            { data: "id" },
+            { data: "id" },
+            { data: "id" }
+        ],
+        processing: true,
+        destroy: true,
+        columnDefs: [
+            {
+                targets: 9, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = 'getFurniture(' + data + ')';
+                    return "<i style='font-size: 20px;' data-toggle='modal' data-target='#myModal' onClick='" + method + "' class='fas fa-edit'></i>";
+                }
+            },
+            {
+                targets: 10, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    var method = 'confirmDelete(' + data + ')';
+                    return "<i style='font-size: 20px;' onClick='" + method + "' class='fas fa-trash'></i>";
+                }
+            },
+            {
+                targets: 11, orderable: false, searchable: false,
+                render: function (data, type, meta, full) {
+                    return "<a href='@Url.Content("~/Admin/UploadImages/")" + data + "'><i style='font-size: 20px;' class='fas fa-image'></i></a>";
+                }
+            }
+        ]
+    });
+
+    function getCategories() {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/Categories/GetCategory")",
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                res = JSON.parse(JSON.stringify(res));
+                res.map(o => {
+                    $("#txtCategories").append("<option value='" + o.id + "'>" + o.name + "</option>");
+                });
+            }
+        });
+    }
+    getCategories();
+    function confirmDelete(Id) {
+        if (confirm("Are You Sure Want to Delete....!")) {
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/Furnitures/deleteFurniture/")" + Id,
+                contentType: "application/json",
+                type: "DELETE",
+                success: function (res) {
+                    alert(res);
+                    dt.ajax.reload(null, false);
+                }
+            });
+        }
+    }
+
+    function clearForm() {
+        $("#txtId").val("0");
+        $("#txtFurnitures").val("");
+        $("#txtMaterial").val("");
+        $("#txtColor").val("");
+        $("#txtDimension").val("");
+        $("#txtPrice").val("");
+        $("#txtGST").val("");
+        $("#txtHSNCode").val("");
+        $("#txtDiscount").val("");
+        $("#txtDesc").val("");
+        $("#btnSave").html("Save");
+    }
+
+    function getFurniture(Id) {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/Furnitures/detailFurniture/")" + Id,
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                $("#txtId").val(Id);
+                $("#txtFurnitures").val(res.name);
+                $("#txtCategories").val(res.categoryId);
+                $("#txtMaterial").val(res.material);
+                $("#txtColor").val(res.color);
+                $("#txtDimension").val(res.dimension);
+                $("#txtPrice").val(res.price);
+                $("#txtGST").val(res.gst);
+                $("#txtHSNCode").val(res.hsnCode);
+                $("#txtDiscount").val(res.discount);
+                $("#txtDesc").val(res.description);
+                $("#btnSave").html("Update");
+            }
+        });
+    }
+
+
+    $(document).ready(function () {
+        $("#btnSave").click(function () {
+            var Cnt = 0;
+            Cnt = IsEmpty("txtFurnitures", "lblFurnitures", Cnt);
+            Cnt = IsEmpty("txtCategories", "lblCategories", Cnt);
+            Cnt = IsEmpty("txtMaterial", "lblMaterial", Cnt);
+            Cnt = IsEmpty("txtColor", "lblColor", Cnt);
+            Cnt = IsEmpty("txtDimension", "lblDimension", Cnt);
+            Cnt = IsEmpty("txtPrice", "lblPrice", Cnt);
+            Cnt = IsEmpty("txtGST", "lblGST", Cnt);
+            Cnt = IsEmpty("txtHSNCode", "lblHSNCode", Cnt);
+            Cnt = IsEmpty("txtDiscount", "lblDiscount", Cnt);
+            Cnt = IsEmpty("txtDesc", "lblDesc", Cnt);
+            Cnt = CheckHSN("txtHSNCode", "lblHSNCode", Cnt);
+
+            if (Cnt == 0) {
+                var Json = {
+                    "Id": $("#txtId").val(),
+                    "Name": $("#txtFurnitures").val(),
+                    "CategoryId": $("#txtCategories").val(),
+                    "Material": $("#txtMaterial").val(),
+                    "Color": $("#txtColor").val(),
+                    "Dimension": $("#txtDimension").val(),
+                    "Price": $("#txtPrice").val(),
+                    "GST": $("#txtGST").val(),
+                    "HSNCode": $("#txtHSNCode").val(),
+                    "Discount": $("#txtDiscount").val(),
+                    "Description": $("#txtDesc").val()
+                };
+
+                var Path = "NewFurniture";
+
+                if ($("#txtId").val() != "0") {
+                    Path = "editFurniture";
+                }
+                console.log(Json);
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/Furnitures/")" + Path,
+                    contentType: "application/json",
+                    type: "POST",
+                    data: JSON.stringify(Json),
+                    success: function (res) {
+                        alert(res);
+                        if (res == "Saved")
+                        {
+                            clearForm();
+                            dt.ajax.reload(null, false);
+                            $("#myModal").modal("hide");
+                        }
+                    }
+                });
+            }
+        });
+    });
+</script>
+
+
+

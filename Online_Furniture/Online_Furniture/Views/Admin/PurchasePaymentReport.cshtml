@@ -1,0 +1,115 @@
+﻿
+@{
+    ViewData["Title"] = "PurchasePaymentReport";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<div id="content-page" class="content-page">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <strong>Purchase Installment Report</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-4 mb-2">
+                        <b>From</b><span id="lblPaymentdtFrom">*</span>
+                        <input type="date" name="PaymentdtFrom" id="PaymentdtFrom" class="form-control" />
+                    </div>
+                    <div class="col-lg-4 mb-2">
+                        <b>To</b><span id="lblPaymentdtTo">*</span>
+                        <input type="date" name="PaymentdtTo" id="PaymentdtTo" class="form-control" />
+                    </div>
+                    <div class="col-lg-4 mb-2">
+                        <button type="button" id="btnPaymentReport" name="btnPaymentReport" class="btn btn-primary btn-lg">Get Data</button>
+                        <button type="button" id="btnPaymentExcel" name="btnPaymentExcel" class="btn btn-primary btn-lg">Export to Excel</button>
+                    </div>
+                    <div class="col-lg-12 table table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <td colspan="8" class="text-center">
+                                        <h3>Purchase Payment Report</h3>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="8" class="text-center">
+                                        <b id="lblPaymentDuration"></b>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Payment No</th>
+                                    <th>Payment Mode</th>
+                                    <th>Payment Date</th>
+                                    <th>Purchase BillNo</th>
+                                    <th>Vendor</th>
+                                    <th>Total</th>
+                                    <th>Amount Paid</th>
+                                    <th>Dues</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchasePaymentList">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+
+        $("#btnPaymentExcel").click(function () {
+            let table = document.getElementsByTagName("table");
+            console.log(table);
+            debugger;
+            TableToExcel.convert(table[0], {
+                name: `PurchaseInstallmentReport.xlsx`,
+                sheet: {
+                    name: 'PurchaseInstallmentReport'
+                }
+            });
+        });
+
+
+        $("#btnPaymentReport").click(function () {
+            var Cnt=0;
+            Cnt = IsEmpty("PaymentdtFrom", "lblPaymentdtFrom", Cnt);
+            Cnt = IsEmpty("PaymentdtTo", "lblPaymentdtTo", Cnt);
+            if(Cnt == 0)
+            {
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/PurchPayment/GetPurchasePaymentReport")",
+                    contentType: "application/json",
+                    type: "POST",
+                    data: JSON.stringify({
+                        "dtFrom": $("#PaymentdtFrom").val(),
+                        "dtTo": $("#PaymentdtTo").val()
+                    }),
+                    success: function (res) {
+                        console.log(res);
+                        $("#purchasePaymentList").empty();
+                        res = JSON.parse(JSON.stringify(res));
+                        $("#lblPaymentDuration").html("Purchase Installment Report from " + $("#PaymentdtFrom").val() + " to " + $("#PaymentdtTo").val());
+                        res.map(o => {
+                            $("#purchasePaymentList").append("<tr>" +
+                                "<td>" + o.paymentId + "</td>" +
+                                "<td>" + o.paymentMode + "</td>" +
+                                "<td>" + setData(o.paymentDate) + "</td>" +
+                                "<td>" + o.billNo + "</td>" +
+                                "<td>" + o.businessName + "</td>" +
+                                "<td>" + o.total + "</td>" +
+                                "<td>" + o.amount + "</td>" +
+                                "<td>" + o.dues + "</td>" +
+                                "</tr>");
+                        });
+                    }
+                });
+            }
+            
+        });
+    });
+</script>

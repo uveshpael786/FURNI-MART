@@ -1,0 +1,200 @@
+﻿@{
+    ViewData["Title"] = "NewOrdersDetails";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<div id="content-page" class="content-page">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12 mb-2">
+                <div class="card">
+                    <div class="card-header">
+                        <strong>New Orders</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <th style="width:100px;">Order No.</th>
+                                        <td style="width:50%;"><span id="lblOrderNo"></span></td>
+                                        <th style="width:100px;">Order Date</th>
+                                        <td style="width:50%;"><span id="lblOrderDate"></span></td>
+                                    </tr>
+                                    <tr>
+                                        <th style="width:100px;">Customer</th>
+                                        <td style="width:50%;">
+                                            <span id="lblFullName"></span><br />
+                                            <span id="lblAddress"></span><br />
+                                            <span id="lblEmail"></span><br />
+                                            <span id="lblCity"></span><br />
+                                        </td>
+                                        <th style="width:100px;">Total</th>
+                                        <td style="width:50%;">
+                                            <span id="lblNetTotal"></span>
+                                            <br /><br />
+                                            <a target="_blank" href="@Url.Content("~/Admin/printReceipt/")@ViewBag.OrderMasterId" class="btn btn-primary" >Print Receipt</a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+
+                <div class="row">
+                    <div class="col-md-12 text-right mb-2 mt-2">
+                        <b>Distance: </b> <strong id='lblDistance'></strong>
+                    </div>
+                    <div class="col-md-12">
+                        <div id="map" style="height: 400px; width: 100%;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mb-2">
+                <div class="card">
+                    <div class="card-header">
+                        <strong>New Orders</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-12 table table-responsive">
+                                <table id="datatable" class="table table-bordered">
+                                    <thead>
+                                        <tr>
+
+                                            <th>Name</th>
+                                            <th>Material</th>
+                                            <th>Dimension</th>
+                                            <th>Price</th>
+                                            <th>Discount</th>
+                                            <th>Qty</th>
+                                            <th> Gst</th>
+                                            <th>NetAmount</th>
+
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    var dt = $("#datatable").DataTable({
+        ajax: {
+            url: "@Url.Content("~/RESTAPI/Orders/customerOrderDetails/")@ViewBag.OrderMasterId",
+            dataSrc: ""
+        },
+        columns: [
+
+            { data: "name" },
+            { data: "material" },
+            { data: "dimension" },
+
+            { data: "price" },
+            { data: "discount" },
+            { data: "qty" },
+            { data: "gst" },
+            { data: "netAmount" }
+        ]
+
+    });
+    function Details() {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/Orders/customerOrderMasterDetails/")@ViewBag.OrderMasterId",
+            contentType: "application/json",
+            type: "GET",
+            success: function (res) {
+                $("#lblOrderNo").html(res.id);
+                $("#lblOrderDate").html(setData(res.orderDate));
+                $("#lblFullName").html(res.fullName);
+                $("#lblAddress").html(res.address);
+                $("#lblEmail").html(res.email);
+                $("#lblCity").html(res.city);
+                $("#lblNetTotal").html(res.netTotal);
+                initMap(parseFloat(res.latitude), parseFloat(res.longitude));
+            }
+        })
+    }
+    Details();
+
+    let map;
+    let directionsService;
+    let directionsRenderer;
+
+    function initMap(custlat, custlng) {
+        map = new google.maps.Map(document.getElementById("map"), {
+            center: {
+                lat: 37.7749,
+                lng: -122.4194
+            }, // Default center (San Francisco)
+            zoom: 10,
+            mapTypeId: google.maps.MapTypeId.ROADMAP
+        });
+
+        directionsService = new google.maps.DirectionsService();
+        directionsRenderer = new google.maps.DirectionsRenderer();
+        directionsRenderer.setMap(map);
+
+        // Add markers for the two locations
+        addMarker({
+            lat: 21.634095286329995,
+            lng: 72.99264572560787
+        }, "Shop Location");
+        addMarker({
+            lat: custlat,
+            lng: custlng
+        }, "Customer Location");
+
+        // Calculate and display the route
+        calculateAndDisplayRoute(custlat, custlng);
+    }
+
+    function addMarker(position, title) {
+        new google.maps.Marker({
+            position: position,
+            map: map,
+            title: title,
+        });
+    }
+
+    function calculateAndDisplayRoute(custlat, custlng) {
+        const start = {
+            lat: 21.634095286329995,
+            lng: 72.99264572560787
+        }; // Location 1
+        const end = {
+            lat: custlat,
+            lng: custlng
+        }; // Location 2
+
+        directionsService.route({
+            origin: start,
+            destination: end,
+            travelMode: google.maps.TravelMode.DRIVING,
+        },
+            (response, status) => {
+                if (status === "OK") {
+                    directionsRenderer.setDirections(response);
+                    const distance = response.routes[0].legs[0].distance.text;
+                    $("#lblDistance").html(distance);
+                } else {
+                    window.alert("Directions request failed due to " + status);
+                }
+            }
+        );
+    }
+</script>
+
+<script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBCIMCuzOcSWLc5OfJnTvAuYJaBzCm5o3Q&libraries=places">
+</script>
+

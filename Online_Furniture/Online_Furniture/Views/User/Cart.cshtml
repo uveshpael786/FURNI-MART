@@ -1,0 +1,269 @@
+﻿@{
+    ViewData["Title"] = "Cart";
+    Layout = "~/Views/_UserLayout.cshtml";
+}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<div id="site-main" class="site-main">
+    <div id="main-content" class="main-content">
+        <div id="primary" class="content-area">
+            <div id="title" class="page-title">
+                <div class="section-container">
+                    <div class="content-title-heading">
+                        <h1 class="text-title-heading">
+                            Shopping Cart
+                        </h1>
+                    </div>
+                    <div class="breadcrumbs">
+                       
+                    </div>
+                </div>
+            </div>
+
+            <div id="content" class="site-content" role="main">
+                <div class="section-padding">
+                    <div class="section-container p-l-r">
+                        <div class="shop-cart">
+                            <div class="row">
+                                <div class="col-xl-8 col-lg-12 col-md-12 col-12">
+                                    <form class="cart-form" action="#" method="post">
+                                        <div class="table-responsive">
+                                            <table class="cart-items table" cellspacing="0">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="product-thumbnail">Product</th>
+                                                        <th class="product-price">Price</th>
+                                                        <th class="product-quantity">Quantity</th>
+                                                        <th class="product-subtotal">Subtotal</th>
+                                                        <th class="product-remove">&nbsp;</th>
+                                                        <th class="product-remove">&nbsp;</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="cartList">
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="col-xl-4 col-lg-12 col-md-12 col-12">
+                                    <div class="cart-totals">
+                                        <h2>Cart totals</h2>
+                                        <div>
+                                            <div class="cart-subtotal">
+                                                <div class="title">Subtotal</div>
+                                                <div><span id="lblSubTotal"></span></div>
+                                            </div>
+                                            <div class="cart-subtotal">
+                                                <div class="title">GST</div>
+                                                <div><span id="lblGSTTotal"></span></div>
+                                            </div>
+                                            <div class="order-total">
+                                                <div class="title">Total</div>
+                                                <div><span id="lblNetTotal"></span></div>
+                                            </div>
+                                        </div>
+                                        <div class="proceed-to-checkout">
+                                            <a id="proceedforpayment" class="checkout-button button">
+                                                Proceed to checkout
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="shop-cart-empty" style="display: none;">
+                            <div class="notices-wrapper">
+                                <p class="cart-empty">Your cart is currently empty.</p>
+                            </div>
+                            <div class="return-to-shop">
+                                <a class="button" href="shop-grid-left.html">
+                                    Return to shop
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="CartModal" class="modal fade" role="dialog">
+    <div class="modal-dialog mt-5">
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="lblProductName">Modal Header</h4>
+            </div>
+            <div class="modal-body">
+                <div class="quantity">
+                    <button type="button" class="minus">-</button>
+                    <input type="number" class="qty" id="txtQty" step="1" min="0" max="" name="quantity" value="2" title="Qty" size="4" placeholder="" inputmode="numeric" autocomplete="off">
+                    <button type="button" class="plus">+</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnSave" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<input type="hidden" id='txtId' value="0" />
+<input type="hidden" id='txtGST' value="0" />
+<input type="hidden" id='txtTotal' value="0" />
+<input type="hidden" id='txtNetTotal' value="0" />
+<script>
+
+
+
+    function getData(Id, Name, Qty) {
+        $("#lblProductName").html(Name);
+        $("#txtQty").val(Qty);
+        $("#txtId").val(Id);
+    }
+
+    $(document).ready(function () {
+
+        $("#btnSave").click(function () {
+            var jsonData = {
+                "Id": $("#txtId").val(),
+                "FurnitureId": "0",
+                "CustomerMasterId": getCookie("UserId"),
+                "Qty": $("#txtQty").val()
+            };
+            console.log(jsonData);
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/CartCont/updateCart")",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(jsonData),
+                success: function (res) {
+                    alert(res);
+                    $("#CartModal").modal("hide");
+                    getCart();
+                }
+            });
+        });
+
+        $("#proceedforpayment").click(function () {
+            var options = {
+                key: 'rzp_test_jP3TtByYGUAeLp', // replace with your actual Key ID
+                amount: (parseFloat($("#txtNetTotal").val()) * 100), // amount in the smallest currency unit (e.g., paise for INR)
+                currency: 'INR', // currency code
+                name: 'Decora',
+                description: 'Product description',
+                image: '@Url.Content("~/user_assets/media/brand/payment.jpg")',
+                handler: function (response) {
+                var JsonData = {
+                        "CustomerMasterId": getCookie("UserId"),
+                        "Total": $("#txtTotal").val(),
+                        "GST": $("#txtGST").val(),
+                        "NetTotal": $("#txtNetTotal").val(),
+                        "PaymentId": response.razorpay_payment_id
+                    };
+
+                    confirmOrder(JsonData);
+                },
+                prefill: {
+                    name: getCookie("UserFullName"),
+                    email: getCookie("UserEmail"),
+                    contact: getCookie("UserContactNo")
+                },
+                notes: {
+                    address: 'Razorpay Corporate Office'
+                },
+                theme: {
+                    color: '#F37254'
+                }
+            };
+            var rzp = new Razorpay(options);
+
+            rzp.open();
+        });
+    });
+
+    function confirmOrder(JsonData) {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/Orders/confirmOrder")",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(JsonData),
+            success: function (res) {
+                alert('Payment successful! Payment ID: ' + JsonData.PaymentId);
+                getCart();
+            }
+        });
+    }
+
+
+    function getCart() {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/CartCont/cartList/")" + getCookie("UserId"),
+            type: "GET",
+            success: function (res) {
+                $("#cartList").empty();
+
+                var Total = 0;
+                var subTotal = 0;
+                var GST = 0;
+                res.map(o => {
+
+                    var method = "getData(" + o.id + ", '" + o.name + "', " + o.qty + ")";
+
+                    var GSTAmt = ((((parseFloat(o.price) - (parseFloat(o.price) * parseFloat(o.discount) / 100)) * o.qty) * o.gst) / 100);
+                    GST = GST + GSTAmt;
+
+                    Total = Total + ((parseFloat(o.price) - (parseFloat(o.price) * parseFloat(o.discount) / 100)) * o.qty);
+                    subTotal = Total;
+
+                    $("#cartList").append('<tr class="cart-item">' +
+                        '<td class="product-thumbnail">' +
+                        '<a href="shop-details.html">' +
+                        '<img style="height: 200px; width: 200px;" src="@Url.Content("~/Furniture/")' + o.photo + '.png" class="product-image" alt="">' +
+                        '</a>' +
+                        '<div class="product-name">' +
+                        '<a href="shop-details.html">' + o.name + '</a>' +
+                        '</div>' +
+                        '</td>' +
+                        '<td class="product-price">' +
+                        '<span class="price">' + (parseFloat(o.price) - (parseFloat(o.price) * parseFloat(o.discount) / 100)).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) + '</span>' +
+                        '</td>' +
+                        '<td class="product-quantity text-center">' +
+                        '<div class="quantity">' +
+                        '<span class="price">' + o.qty + '</span>' +
+                        '</div>' +
+                        '</td>' +
+                        '<td class="product-subtotal"><span>' + ((parseFloat(o.price) - (parseFloat(o.price) * parseFloat(o.discount) / 100)) * o.qty).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) + '</span></td>' +
+                        '<td class="product-remove"><a onclick="confirmDelete(' + o.id + ')" href="#" class="remove">×</a></td>' +
+                        '<td><a data-toggle="modal" onclick="' + method + '" data-target="#CartModal" href="#" ><i class="fas fa-edit"></i></a></td>' +
+                        '</tr>');
+                });
+                $("#lblSubTotal").html(subTotal.toLocaleString('en-IN', { style: 'currency', currency: 'INR' }));
+                $("#lblNetTotal").html((Total + GST).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }));
+                $("#lblGSTTotal").html(GST.toLocaleString('en-IN', { style: 'currency', currency: 'INR' }));
+                $("#txtNetTotal").val((Total + GST));
+                $("#txtTotal").val(subTotal);
+                $("#txtGST").val(GST);
+            }
+        });
+    }
+
+    function confirmDelete(Id) {
+        if (confirm("Are You sure to remove!")) {
+            $.ajax({
+                url: "@Url.Content("~/RESTAPI/CartCont/deleteCart/")" + Id,
+                type: "DELETE",
+                success: function (res) {
+                    console.log(res);
+                    getCart();
+                }
+            });
+        }
+    }
+
+    getCart();
+</script>
+

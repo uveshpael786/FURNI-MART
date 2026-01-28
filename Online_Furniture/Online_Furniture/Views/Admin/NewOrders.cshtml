@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "New Orders";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<!-- Page Content  -->
+<div id="content-page" class="content-page">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <strong>New Orders</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-12 table table-responsive">
+                        <table id="datatable" class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Order No</th>
+                                    <th>FullName</th>
+                                    <th>Quantity</th>
+                                    <th>NetTotal</th>
+                                    <th>Total</th>
+                                    <th>Gst</th>
+                                    <th>OrderDate</th>
+                                    <th>PaymentMode</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var dt = $("#datatable").DataTable({
+        ajax: {
+            url: "@Url.Content("~/RESTAPI/Orders/CustomerOrdersList")",
+            dataSrc: ""
+        },
+        columns: [
+            {data:"id"},
+            { data: "fullName" },
+            { data: "qty" },
+            { data: "netTotal" },
+            { data: "total" },
+            { data: "gst" },
+            { data: "orderDate" },
+            { data: "paymentMode" },
+            { data: "status" },
+            { data: "id" }
+        ],
+        columnDefs: [
+            {
+                targets: 1,
+                render: function (data, type, full, meta) {
+                    return full["fullName"] + "<br/>" + full["contactNo"] + "<br/>" + full["email"];
+                }
+            },
+            {
+                targets: 6, render: function (data, type, full, meta) {
+                    return setData(data);
+                }
+            },
+            {
+                targets: 7,
+                render: function (data, type, full, meta) {
+                    return full["paymentMode"] + "<br/>(" + full["refNo"]+")" ;
+                }
+            },
+            {
+                targets: 9, render: function (data, type, full, meta) {
+                    return "<a href='@Url.Content("~/Admin/NewOrdersDetails/")" + data + "'><i style='font - size: 20px; '  class='fas fa-list'></i></a>";
+                }
+            }]
+    });
+</script>

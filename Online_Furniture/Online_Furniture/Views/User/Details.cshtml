@@ -1,0 +1,215 @@
+﻿@{
+    ViewData["Title"] = "Products Details";
+    Layout = "~/Views/_UserLayout.cshtml";
+}
+
+<div id="site-main" class="site-main">
+    <div id="main-content" class="main-content">
+        <div id="primary" class="content-area">
+            <div id="title" class="page-title">
+                <div class="section-container">
+                    <div class="content-title-heading">
+                        <h1 class="text-title-heading">
+                            Bora Armchair
+                        </h1>
+                    </div>
+                    <div class="breadcrumbs">
+                        <a href="#">Home</a><span class="delimiter"></span><a href="shop-grid-left.html">Shop</a><span class="delimiter"></span>Bora Armchair
+                    </div>
+                </div>
+            </div>
+
+            <div id="content" class="site-content" role="main">
+                <div class="shop-details zoom" data-product_layout_thumb="scroll" data-zoom_scroll="true" data-zoom_contain_lens="true" data-zoomtype="inner" data-lenssize="200" data-lensshape="square" data-lensborder="" data-bordersize="2" data-bordercolour="#f9b61e" data-popup="false">
+                    <div class="product-top-info">
+                        <div class="section-padding">
+                            <div class="section-container p-l-r">
+                                <div class="row">
+                                    <div class="product-images col-lg-6 col-md-12 col-12">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <img style="width: 100%" id="imgClone" height="900" alt="" title="">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="product-info col-lg-6 col-md-12 col-12 ">
+                                        <h1 class="title" id="lblFurniture">Bora Armchair</h1>
+                                        <span class="price" id="lblPrice">
+
+                                        </span>
+                                       
+                                        <div class="variations">
+                                            <table cellspacing="0">
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="label" style="width: 100px;">Dimension</td>
+                                                        <td class="attributes"><span id="lblDimension">30 X 3</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="label" style="width: 100px;">Color</td>
+                                                        <td class="attributes"><span id="lblColor">Blue</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="label" style="width: 100px;">Material</td>
+                                                        <td class="attributes"><span id="lblMaterial">Cotton</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="2" class="attributes"><span id="lblDescription"></span></td>
+                                                    </tr>                                          
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="buttons qtyDiv">
+                                            <div class="add-to-cart-wrap">
+                                                <div class="quantity">
+                                                    <button type="button" class="plus">+</button>
+                                                    <input type="number" class="qty" step="1" min="0" id="txtQty" name="quantity" value="1" title="Qty" size="4" placeholder="" inputmode="numeric" autocomplete="off">
+                                                    <button type="button" class="minus">-</button>
+                                                </div>
+                                                <div class="btn-add-to-cart">
+                                                    <a id="btnAddCart" class="button" tabindex="0">Add to cart</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="buttons loginDiv">
+                                            <h4 data-toggle="modal" data-target="#LoginModal">Please Login to Proceed</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 mt-5">
+                                        <div id="reviews" class="product-reviews">
+                                            <div id="comments">
+                                                <ol class="comment-list" id="AppendReviews">
+                                                </ol>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    let availStock = 0;
+
+    if (getCookie("UserId") != null && getCookie("UserId") != "") {
+        $(".loginDiv").hide();
+        $(".qtyDiv").show();
+    }
+    else {
+        $(".qtyDiv").hide();
+        $(".loginDiv").show();
+    }
+
+    $(document).ready(function () {
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/ReviewCont/GetReview/")@ViewBag.FurnitureId",
+            type: "GET",
+            contentType: "application/json",
+            success: function (res) {
+                console.log(res);
+                $("#AppendReviews").empty();
+                res = JSON.parse(JSON.stringify(res));
+                res.map(o => {
+                    $("#AppendReviews").append(
+                        '<li class="review">'+
+                    '<div class="content-comment-container">'+
+                    '<div class="comment-container">'+
+                    '<div class="comment-text">'+
+                    '<div class="rating small">'+
+                        '<div class="star star-' + o.ratings + '"> </div>' +
+                    '</div>'+
+                    '<div class= "review-author">'+ o.fullName +'</div>'+
+                        '<div class= "review-time">'+ setData(o.entryDate) +'</div>' +
+                    '</div>'+
+                    '</div>'+
+                    '<div class= "description">'+
+                    '<p>'+ o.comments +'</p>'+
+                    '</div>'+
+                    '</div>'+
+                    '</li>'
+                    );
+                });
+            }
+        });
+
+        $("#btnAddCart").click(function () {
+
+            var qty = parseInt($("#txtQty").val());
+
+            if (qty <= availStock) {
+                var jsonData = {
+                    "FurnitureId": @ViewBag.FurnitureId,
+                    "CustomerMasterId": getCookie("UserId"),
+                    "Qty": $("#txtQty").val()
+                };
+                console.log(jsonData);
+                $.ajax({
+                    url: "@Url.Content("~/RESTAPI/CartCont/NewCart")",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify(jsonData),
+                    success: function (res) {
+                        alert(res);
+                        window.location.href = "@Url.Content("~/User/Cart")";
+                    }
+                });
+            }
+            else
+            {
+                alert("Only " + availStock + " are Availabe");
+                window.location.href = "";
+            }
+        });
+
+
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/Furnitures/UserFurnitureDetail/")@ViewBag.FurnitureId",
+            type: "GET",
+            success: function (res) {
+                console.log("Response: " + res);
+                $("#lblDimension").html(res.dimension)
+                $("#lblMaterial").html(res.material);
+                $("#lblColor").html(res.color);
+                $("#lblFurniture").html(res.name);
+                $("#lblDescription").html(res.description);
+                $("#txtQty").attr("max", res.availStock);
+                availStock = res.availStock;
+                var price = parseFloat(res.price);
+                var discount = parseFloat(res.discount);
+
+                var content = '<ins><span>' + res.price.toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) + '</span></ins> ';
+
+                if (discount != 0) {
+                    var discAmt = ((price * discount) / 100);
+                    content = '<del aria-hidden="true"><span>' + res.price.toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) + '</span></del><ins><span>' + (res.price - discAmt).toLocaleString('en-IN', { style: 'currency', currency: 'INR' }) + '</span></ins> '
+                }
+
+                $("#lblPrice").html(content);
+            }
+        });
+
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/FurImages/GetImages/")@ViewBag.FurnitureId",
+            type: "GET",
+            success: function (res) {
+                console.log("Response: " + res);
+                var length = res.length;
+                var count = 0;
+                $("#imgClone").prop("src", "@Url.Content("~/Furniture/")" + res[count].furPhoto + ".png");
+                setInterval(() => {
+                    count++;
+                    if (count == length) {
+                        count = 0;
+                    }
+                    $("#imgClone").prop("src", "@Url.Content("~/Furniture/")" + res[count].furPhoto + ".png");
+                }, 3000)
+            }
+        });
+    });
+</script>

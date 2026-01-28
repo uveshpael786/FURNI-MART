@@ -1,0 +1,123 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/_Layout_Admin.cshtml";
+}
+
+<!-- Page Content  -->
+<div id="content-page" class="content-page">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-4 col-lg-4">
+                <div class="iq-card overflow-hidden">
+                    <div class="iq-card-body">
+                        <div class="clearfix"></div>
+                        <div class="text-center">
+                            <h2 class="mb-0"><span  id="lblPurchases"></span></h2>
+                            <h6 class="mb-2">Purchases</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4">
+                <div class="iq-card overflow-hidden">
+                    <div class="iq-card-body">
+                        <div class="clearfix"></div>
+                        <div class="text-center">
+                            <h2 class="mb-0"><span  id="lblCustomer"></span></h2>
+                            <h6 class="mb-2">Customers</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4">
+                <div class="iq-card overflow-hidden">
+                    <div class="iq-card-body">
+                        <div class="clearfix"></div>
+                        <div class="text-center">
+                            <h2 class="mb-0"><span id="lblOrders"></span></h2>
+                            <h6 class="mb-2">Orders</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4">
+                <div class="iq-card overflow-hidden">
+                    <div class="iq-card-body">
+                        <div class="clearfix"></div>
+                        <div class="text-center">
+                            <h2 class="mb-0"><span id="lblSales"></span></h2>
+                            <h6 class="mb-2">Sales</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4">
+                <div class="iq-card overflow-hidden">
+                    <div class="iq-card-body">
+                        <div class="clearfix"></div>
+                        <div class="text-center">
+                            <h2 class="mb-0"><span id="lblInwardStock"></span></h2>
+                            <h6 class="mb-2">Inward Stock</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4">
+                <div class="iq-card overflow-hidden">
+                    <div class="iq-card-body">
+                        <div class="clearfix"></div>
+                        <div class="text-center">
+                            <h2 class="mb-0"><span  id="lblStockValue"></span></h2>
+                            <h6 class="mb-2">Stock Value</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4">
+                <div class="iq-card overflow-hidden">
+                    <div class="iq-card-body">
+                        <div class="clearfix"></div>
+                        <div class="text-center">
+                            <h2 class="mb-0"><span id="lblDeliveryBoys"></span></h2>
+                            <h6 class="mb-2">Delivery Boys</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4">
+                <div class="iq-card overflow-hidden">
+                    <div class="iq-card-body">
+                        <div class="clearfix"></div>
+                        <div class="text-center">
+                            <h2 class="mb-0"><span id="lblDelivered"></span></h2>
+                            <h6 class="mb-2">Delivered Products</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        //window.location.href = "@Url.Content("~/Admin/Index")";
+        $.ajax({
+            url: "@Url.Content("~/RESTAPI/AdMaster/Dashboard/")" + getCookie("AdminId"),
+            type:"GET",
+            contentType:"application/json",
+            success: function (res) {
+                $("#lblPurchases").text(res.purchases);
+                $("#lblCustomer").text(res.customer);
+                $("#lblOrders").text(res.orders);
+                $("#lblSales").text(res.sales.toLocaleString('en-IN', { style: 'currency', currency: 'INR' }));
+                $("#lblInwardStock").text(res.inwardStock);
+                $("#lblStockValue").text(res.stockValue.toLocaleString('en-IN', { style: 'currency', currency: 'INR' }));
+                $("#lblDeliveryBoys").text(res.deliveryBoys);
+                $("#lblDelivered").text(res.deliveredProducts);
+                console.log(getCookie("AdminId"));
+                console.log(res);
+            }
+           
+        });
+    });
+</script>
